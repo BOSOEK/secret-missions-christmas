@@ -18,6 +18,7 @@ Last updated: 2026-12-12 (v2 day 1 done locally). Read this first, then [SPEC.md
 | Room TTL | 72h | **30 days** (`ROOM_TTL`), "game ended more than 30 days ago" copy | `src/lib/room.ts`, `TableClient.tsx` |
 | UI copy | hardcoded in pages | all user-facing copy in the `en` dictionary (`src/i18n/en.ts`); `THEME` keeps only emoji + colors | `src/i18n/`, `src/config/theme.ts` |
 | Package name | `secret-missions-thanksgiving` | `secret-missions-christmas` | `package.json` |
+| Host reveal button | fixed to the bottom of the screen | in the page flow at the very bottom, under a "Host only" caption. On phones the fixed bar covered Done / Got caught / Swap, so hosts thought Swap was missing | `TableClient.tsx` `MyMission` |
 
 `RotatingCards` on the landing page shows mission ids 35, 58, 92: keep those ids crowd-pleasers if the deck is edited.
 

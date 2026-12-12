@@ -99,6 +99,7 @@ export const en = {
     undo: "Undo",
     swap: "🔄 Swap mission (1 left)",
     swapped: "Mission swapped (0 left)",
+    revealCaption: "Host only: when dessert is served 👇",
     revealButton: `Unwrap the missions ${revealEmoji}`,
     revealHint: `The host will unwrap everyone's missions at dessert ${revealEmoji}`,
     revealConfirm: "Everyone's missions will be unwrapped. Ready for dessert?",

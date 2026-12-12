@@ -286,16 +286,14 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
       <PlayerList players={view.players} meId={me.id} />
 
       {isHost ? (
-        <>
-          <div className="h-24" />
-          <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-cream via-cream to-transparent px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-            <div className="mx-auto max-w-md">
-              <Button onClick={() => setConfirming(true)} disabled={busy}>
-                {t.table.revealButton}
-              </Button>
-            </div>
-          </div>
-        </>
+        // In the page flow, not fixed: a fixed bar covered the mission buttons on phones
+        // and was the biggest tap target on screen, inviting accidental reveals.
+        <section className="flex flex-col gap-2 border-t border-pine/10 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5">
+          <p className="text-center text-sm text-pine/60">{t.table.revealCaption}</p>
+          <Button onClick={() => setConfirming(true)} disabled={busy}>
+            {t.table.revealButton}
+          </Button>
+        </section>
       ) : (
         <p className="text-center text-sm text-pine/50">{t.table.revealHint}</p>
       )}
