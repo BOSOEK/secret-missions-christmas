@@ -72,7 +72,7 @@ export default function TableClient({ code }: { code: string }) {
     refresh();
   };
 
-  if (load.kind === "loading") return <Centered>🦃 Setting the table…</Centered>;
+  if (load.kind === "loading") return <Centered>{THEME.loading}</Centered>;
   if (load.kind === "missing") return <MissingTable />;
   if (load.kind === "error") return <Centered>{load.message}</Centered>;
 
@@ -90,7 +90,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex flex-1 items-center justify-center p-8 text-center font-display text-xl text-bark/70">
+    <main className="flex flex-1 items-center justify-center p-8 text-center font-display text-xl text-pine/70">
       {children}
     </main>
   );
@@ -102,7 +102,7 @@ function MissingTable() {
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <div className="text-6xl">🍽️</div>
         <h1 className="font-display text-3xl font-bold">This table has been cleared</h1>
-        <p className="text-bark/70">The link may be mistyped, or the game ended more than 3 days ago.</p>
+        <p className="text-pine/70">The link may be mistyped, or the game ended more than 30 days ago.</p>
         <Link href="/create" className={buttonClass("primary", "mt-4")}>
           Start a new table {THEME.emoji}
         </Link>
@@ -114,9 +114,9 @@ function MissingTable() {
 function TableHeader({ view }: { view: RoomView }) {
   return (
     <header className="text-center">
-      <p className="text-sm font-bold uppercase tracking-widest text-pumpkin">Secret Missions {THEME.emoji}</p>
+      <p className="text-sm font-bold uppercase tracking-widest text-holly">Secret Missions {THEME.emoji}</p>
       <h1 className="font-display text-3xl font-bold">{view.tableName}</h1>
-      <p className="text-sm text-bark/60">
+      <p className="text-sm text-pine/60">
         {view.playerCount} {view.playerCount === 1 ? "person" : "people"} at the table
       </p>
     </header>
@@ -155,8 +155,8 @@ function JoinForm({
     <Shell>
       <TableHeader view={view} />
       <div className="paper rounded-3xl p-6" style={{ transform: "rotate(-1deg)" }}>
-        <p className="font-display mb-1 text-2xl font-semibold">You&apos;re invited! 🍂</p>
-        <p className="mb-5 text-bark/70">Enter your name to get your secret mission. Don&apos;t let anyone see it.</p>
+        <p className="font-display mb-1 text-2xl font-semibold">You&apos;re invited! {THEME.accentEmoji}</p>
+        <p className="mb-5 text-pine/70">Enter your name to get your secret mission. Don&apos;t let anyone see it.</p>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <input
             value={name}
@@ -166,7 +166,7 @@ function JoinForm({
             required
             autoFocus
             autoComplete="given-name"
-            className="min-h-[56px] rounded-2xl border-2 border-bark/15 bg-white px-4 text-lg outline-none focus:border-pumpkin"
+            className="min-h-[56px] rounded-2xl border-2 border-pine/15 bg-white px-4 text-lg outline-none focus:border-holly"
           />
           {error ? <p className="rounded-xl bg-rose-50 px-4 py-3 text-cranberry">{error}</p> : null}
           <Button type="submit" disabled={busy || !name.trim()}>
@@ -235,9 +235,9 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
       {isHost && url ? <ShareBox url={url} tableName={view.tableName} /> : null}
 
       <section className="flex flex-col gap-4">
-        <p className="text-center text-sm font-semibold text-bark/70">Hi {me.name}! Here&apos;s your secret mission:</p>
+        <p className="text-center text-sm font-semibold text-pine/70">Hi {me.name}! Here&apos;s your secret mission:</p>
         <MissionCard key={me.mission.id} mission={me.mission} hidden={hidden} onToggle={toggle} />
-        <p className="text-center text-sm text-bark/60">📱 Keep your phone face down. Act natural.</p>
+        <p className="text-center text-sm text-pine/60">📱 Keep your phone face down. Act natural.</p>
       </section>
 
       <section className="flex flex-col gap-3">
@@ -251,7 +251,7 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
             </Button>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-bark/10">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-pine/10">
             <span className="font-display text-lg font-semibold">
               {me.status === "done" ? "✅ Pulled it off!" : "😅 Got caught!"}
             </span>
@@ -259,7 +259,7 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
               type="button"
               onClick={() => act("pending")}
               disabled={busy}
-              className="min-h-[44px] rounded-xl px-4 text-sm font-semibold text-bark/70 ring-1 ring-bark/15"
+              className="min-h-[44px] rounded-xl px-4 text-sm font-semibold text-pine/70 ring-1 ring-pine/15"
             >
               Undo
             </button>
@@ -285,13 +285,13 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
           </div>
         </>
       ) : (
-        <p className="text-center text-sm text-bark/50">The host will reveal everyone&apos;s missions at dessert 🥧</p>
+        <p className="text-center text-sm text-pine/50">{THEME.revealHint}</p>
       )}
 
       {confirming ? (
-        <div className="fixed inset-0 z-20 flex items-end justify-center bg-bark/40 p-4 sm:items-center" onClick={() => setConfirming(false)}>
+        <div className="fixed inset-0 z-20 flex items-end justify-center bg-pine/40 p-4 sm:items-center" onClick={() => setConfirming(false)}>
           <div className="fade-up w-full max-w-md rounded-3xl bg-cream p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-2 text-5xl">🥧</div>
+            <div className="mb-2 text-5xl">{THEME.revealEmoji}</div>
             <p className="font-display mb-6 text-2xl font-semibold">{THEME.revealConfirm}</p>
             <div className="flex flex-col gap-3">
               <Button onClick={reveal} disabled={busy}>
@@ -328,14 +328,14 @@ function Results({ view, joined }: { view: RoomView; joined: boolean }) {
       ) : null}
       <header className="text-center">
         <h1 className="font-display text-4xl font-bold">{THEME.resultsHeader}</h1>
-        <p className="mt-1 text-bark/70">{view.tableName}</p>
-        <p className="font-display mt-4 text-5xl font-bold text-pumpkin">
+        <p className="mt-1 text-pine/70">{view.tableName}</p>
+        <p className="font-display mt-4 text-5xl font-bold text-holly">
           {done}/{total}
         </p>
         <p className="font-semibold">missions pulled off</p>
       </header>
       {mvp ? (
-        <div className="rounded-3xl bg-pumpkin p-5 text-center text-white shadow-lg">
+        <div className="rounded-3xl bg-holly p-5 text-center text-white shadow-lg">
           <p className="text-sm font-bold uppercase tracking-widest opacity-80">🏆 Table MVP</p>
           <p className="font-display text-3xl font-bold">{mvp.name}</p>
         </div>

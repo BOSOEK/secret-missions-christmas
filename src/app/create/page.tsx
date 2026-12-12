@@ -38,11 +38,11 @@ export default function CreatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-8">
-      <Link href="/" className="mb-6 text-sm font-semibold text-bark/60">
+      <Link href="/" className="mb-6 text-sm font-semibold text-pine/60">
         ← Back
       </Link>
       <h1 className="font-display mb-2 text-4xl font-bold">Set the table {THEME.emoji}</h1>
-      <p className="mb-8 text-bark/70">You&apos;ll get a link to share with everyone at dinner.</p>
+      <p className="mb-8 text-pine/70">You&apos;ll get a link to share with everyone at dinner.</p>
       <form onSubmit={submit} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
           <span className="font-semibold">Table name</span>
@@ -51,7 +51,7 @@ export default function CreatePage() {
             onChange={(e) => setTableName(e.target.value)}
             placeholder={THEME.tablePlaceholder}
             maxLength={40}
-            className="min-h-[56px] rounded-2xl border-2 border-bark/15 bg-white px-4 text-lg outline-none focus:border-pumpkin"
+            className="min-h-[56px] rounded-2xl border-2 border-pine/15 bg-white px-4 text-lg outline-none focus:border-holly"
           />
         </label>
         <label className="flex flex-col gap-2">
@@ -63,7 +63,7 @@ export default function CreatePage() {
             maxLength={20}
             required
             autoComplete="given-name"
-            className="min-h-[56px] rounded-2xl border-2 border-bark/15 bg-white px-4 text-lg outline-none focus:border-pumpkin"
+            className="min-h-[56px] rounded-2xl border-2 border-pine/15 bg-white px-4 text-lg outline-none focus:border-holly"
           />
         </label>
         {error ? <p className="rounded-xl bg-rose-50 px-4 py-3 text-cranberry">{error}</p> : null}

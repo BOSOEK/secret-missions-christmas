@@ -19,7 +19,7 @@ export function RotatingCards() {
       <MissionCard key={i} mission={EXAMPLES[i]} tilt={TILTS[i]} />
       <div className="mt-5 flex justify-center gap-2" aria-hidden>
         {EXAMPLES.map((_, n) => (
-          <span key={n} className={`h-2 w-2 rounded-full transition ${n === i ? "w-5 bg-pumpkin" : "bg-bark/20"}`} />
+          <span key={n} className={`h-2 w-2 rounded-full transition ${n === i ? "w-5 bg-holly" : "bg-pine/20"}`} />
         ))}
       </div>
     </div>

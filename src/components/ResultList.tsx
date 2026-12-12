@@ -16,14 +16,14 @@ export function ResultList({ players, mvpId, meId }: { players: PublicPlayer[]; 
         return (
           <li
             key={p.id}
-            className={`paper fade-up rounded-2xl p-4 ${isMvp ? "ring-4 ring-pumpkin" : ""}`}
+            className={`paper fade-up rounded-2xl p-4 ${isMvp ? "ring-4 ring-holly" : ""}`}
             style={{ animationDelay: `${i * 60}ms` }}
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="font-display text-xl font-semibold">
                 {isMvp ? "🏆 " : ""}
                 {p.name}
-                {p.id === meId ? <span className="text-sm font-normal text-bark/60"> (you)</span> : null}
+                {p.id === meId ? <span className="text-sm font-normal text-pine/60"> (you)</span> : null}
               </span>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
             </div>
@@ -33,7 +33,7 @@ export function ResultList({ players, mvpId, meId }: { players: PublicPlayer[]; 
                 <LevelBadge level={p.mission.level} />
               </>
             ) : null}
-            {isMvp ? <p className="mt-2 text-sm font-bold text-pumpkin">MVP of the table!</p> : null}
+            {isMvp ? <p className="mt-2 text-sm font-bold text-holly">MVP of the table!</p> : null}
           </li>
         );
       })}

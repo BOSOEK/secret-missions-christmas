@@ -7,7 +7,7 @@ import { getRoomView } from "@/lib/room";
 import { summarize } from "@/lib/results";
 import { THEME } from "@/config/theme";
 
-const { cream, pumpkin, brown, cranberry } = THEME.colors;
+const { cream, holly, pine, cranberry } = THEME.colors;
 
 const fontsPromise = Promise.all([
   readFile(join(process.cwd(), "assets/Fredoka-SemiBold.ttf")),
@@ -17,7 +17,7 @@ const fontsPromise = Promise.all([
 export async function GET(req: NextRequest) {
   const code = normalizeCode(req.nextUrl.searchParams.get("code") ?? "");
   let headline: string = THEME.heroTitle;
-  let sub = "Everyone gets a secret mission. Reveal at dessert.";
+  let sub: string = THEME.shortPitch;
   let mvpLine = "";
 
   if (code) {
@@ -49,21 +49,21 @@ export async function GET(req: NextRequest) {
           background: cream,
           padding: 72,
           fontFamily: "Fredoka",
-          borderTop: `24px solid ${pumpkin}`,
+          borderTop: `24px solid ${holly}`,
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, color: pumpkin, fontWeight: 600 }}>
-          🍂 {THEME.appName} · {THEME.holiday} Edition
+        <div style={{ display: "flex", fontSize: 34, color: holly, fontWeight: 600 }}>
+          {THEME.accentEmoji} {THEME.appName} · {THEME.holiday} Edition
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 76, lineHeight: 1.1, color: brown, fontWeight: 700 }}>
+          <div style={{ display: "flex", fontSize: 76, lineHeight: 1.1, color: pine, fontWeight: 700 }}>
             {headline}
           </div>
           {mvpLine ? (
             <div style={{ display: "flex", fontSize: 40, color: cranberry, fontWeight: 700 }}>{mvpLine}</div>
           ) : null}
         </div>
-        <div style={{ display: "flex", fontSize: 32, color: brown, opacity: 0.8, fontWeight: 600 }}>{sub}</div>
+        <div style={{ display: "flex", fontSize: 32, color: pine, opacity: 0.8, fontWeight: 600 }}>{sub}</div>
       </div>
     ),
     {

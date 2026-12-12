@@ -34,21 +34,21 @@ export default function SoloMission() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 py-8">
-      <Link href="/" className="text-sm font-semibold text-bark/60">
+      <Link href="/" className="text-sm font-semibold text-pine/60">
         ← Back
       </Link>
       <header className="text-center">
         <h1 className="font-display text-4xl font-bold">Your secret mission 🤫</h1>
-        <p className="mt-2 text-bark/70">Pull it off at dinner without anyone noticing.</p>
+        <p className="mt-2 text-pine/70">Pull it off at dinner without anyone noticing.</p>
       </header>
       <div className="min-h-[248px]">{mission ? <MissionCard key={`${mission.id}-${count}`} mission={mission} /> : null}</div>
       <div className="flex flex-col gap-3">
         <Button variant="secondary" onClick={another}>
           🔄 Another one
         </Button>
-        <div className="mt-4 rounded-3xl bg-white/80 p-5 text-center ring-1 ring-bark/10">
+        <div className="mt-4 rounded-3xl bg-white/80 p-5 text-center ring-1 ring-pine/10">
           <p className="font-display mb-1 text-xl font-semibold">Play with your family 🍽️</p>
-          <p className="mb-4 text-bark/70">Everyone gets a secret mission. Reveal them all at dessert.</p>
+          <p className="mb-4 text-pine/70">{THEME.shortPitch}</p>
           <TrackedLink href="/create" event="solo_to_create" className={buttonClass("primary")}>
             Create a table {THEME.emoji}
           </TrackedLink>

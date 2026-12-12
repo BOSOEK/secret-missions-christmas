@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fff7ed;
-  --color-pumpkin: #ea580c;
-  --color-pumpkin-dark: #c2410c;
-  --color-bark: #7c2d12;
-  --color-cranberry: #be123c;
-  --color-paper: #fffbf5;
+  --color-cream: #fffaf3;
+  --color-holly: #15803d;
+  --color-holly-dark: #166534;
+  --color-pine: #1f3a2b;
+  --color-cranberry: #c62828;
+  --color-paper: #fffdf8;
   --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
 }
 
 html {
   background: var(--color-cream);
-  color: var(--color-bark);
+  color: var(--color-pine);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -23,13 +23,13 @@ body {
 .paper {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(rgba(124, 45, 18, 0.05) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 237, 213, 0.6));
+    radial-gradient(rgba(31, 58, 43, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(254, 226, 226, 0.45));
   background-size: 6px 6px, 100% 100%;
   box-shadow:
-    0 1px 0 rgba(124, 45, 18, 0.08),
-    0 12px 24px -8px rgba(124, 45, 18, 0.28),
-    0 2px 6px rgba(124, 45, 18, 0.12);
+    0 1px 0 rgba(31, 58, 43, 0.08),
+    0 12px 24px -8px rgba(31, 58, 43, 0.28),
+    0 2px 6px rgba(31, 58, 43, 0.12);
 }
 
 @keyframes fade-up {

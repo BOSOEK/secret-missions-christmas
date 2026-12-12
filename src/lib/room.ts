@@ -4,7 +4,7 @@ import { redis } from "./redis";
 import { generateCode } from "./code";
 import type { Player, PlayerStatus, PublicPlayer, RoomStatus, RoomView } from "./types";
 
-export const ROOM_TTL = 259200; // 72h
+export const ROOM_TTL = 60 * 60 * 24 * 30; // 30 days
 export const MAX_PLAYERS = 30;
 
 const MISSION_BY_ID = new Map(MISSIONS.map((m) => [m.id, m]));

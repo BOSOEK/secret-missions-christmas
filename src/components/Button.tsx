@@ -3,10 +3,10 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-pumpkin text-white shadow-[0_4px_0_#9a3412] active:translate-y-[2px] active:shadow-[0_2px_0_#9a3412]",
-  secondary: "bg-white text-bark border-2 border-bark/15 shadow-[0_3px_0_rgba(124,45,18,0.15)] active:translate-y-[2px]",
-  ghost: "bg-transparent text-bark/80 underline-offset-4 hover:underline",
-  danger: "bg-cranberry text-white shadow-[0_4px_0_#881337] active:translate-y-[2px] active:shadow-[0_2px_0_#881337]",
+  primary: "bg-holly text-white shadow-[0_4px_0_#14532d] active:translate-y-[2px] active:shadow-[0_2px_0_#14532d]",
+  secondary: "bg-white text-pine border-2 border-pine/15 shadow-[0_3px_0_rgba(31,58,43,0.15)] active:translate-y-[2px]",
+  ghost: "bg-transparent text-pine/80 underline-offset-4 hover:underline",
+  danger: "bg-cranberry text-white shadow-[0_4px_0_#8e1b1b] active:translate-y-[2px] active:shadow-[0_2px_0_#8e1b1b]",
 };
 
 export function Button({

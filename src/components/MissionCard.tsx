@@ -37,29 +37,29 @@ export function MissionCard({
       {/* envelope flap */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-6 rounded-t-3xl bg-gradient-to-b from-orange-200/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-6 rounded-t-3xl bg-gradient-to-b from-red-200/70 to-transparent"
       />
       {sealed ? (
         <button
           type="button"
           onClick={onToggle}
-          className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-bark/20"
+          className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-pine/20"
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cranberry text-3xl text-white shadow-md">
-            🍂
+            🎁
           </span>
           <span className="font-display text-2xl font-semibold">Tap to reveal</span>
-          <span className="text-sm text-bark/60">Make sure nobody&apos;s peeking 👀</span>
+          <span className="text-sm text-pine/60">Make sure nobody&apos;s peeking 👀</span>
         </button>
       ) : (
         <div className="fade-up flex min-h-[200px] flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-bark/50">Secret mission</span>
+            <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-pine/50">Secret mission</span>
             <LevelBadge level={mission.level} />
           </div>
-          <p className="font-display text-[26px] font-semibold leading-snug text-bark">{mission.text}</p>
+          <p className="font-display text-[26px] font-semibold leading-snug text-pine">{mission.text}</p>
           {onToggle && hidden === false ? (
-            <button type="button" onClick={onToggle} className="mt-auto self-start text-sm font-semibold text-bark/60 underline underline-offset-4">
+            <button type="button" onClick={onToggle} className="mt-auto self-start text-sm font-semibold text-pine/60 underline underline-offset-4">
               Hide 🙈
             </button>
           ) : null}
