@@ -6,6 +6,7 @@ Live: https://secret-missions-christmas.vercel.app
 
 Reskinned from the Thanksgiving edition. [SPEC.md](./SPEC.md) is the original Thanksgiving spec; the product works the same way.
 Rooms expire after 30 days (`ROOM_TTL` in `src/lib/room.ts`).
+Current status, infra and handoff notes: [PROGRESS.md](./PROGRESS.md).
 
 ## Stack
 Next.js 16 (App Router) · Tailwind CSS · Upstash Redis · Vercel Analytics · `next/og`

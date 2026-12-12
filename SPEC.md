@@ -1,6 +1,13 @@
 # Secret Missions — Thanksgiving Edition
 기획서 + 개발 계획서 (이 문서만으로 바로 개발 시작 가능하도록 작성됨)
 
+> **2026-12 업데이트 (Christmas Edition)**: 이 저장소는 현재 크리스마스판이다. 기능·API·데이터 모델은 이 문서 그대로이고, 아래만 달라졌다. 자세한 진행 상황과 배포 구성은 [PROGRESS.md](./PROGRESS.md) 참고.
+> - 테마/카피/색상: 크리스마스 (🎄🎁❄️, 공개 = "Unwrap"), 9절 팔레트 대신 `src/config/theme.ts` · `src/app/globals.css` 기준
+> - 미션 덱: 크리스마스 미션 100개 (`src/data/missions.ts`)
+> - 방 TTL: 72시간 → **30일** (6절의 259200초는 더 이상 유효하지 않음)
+> - 배포: Vercel 프로젝트 `secret-missions-christmas`, GitHub `main` push 시 자동 배포, Redis는 upstash.com에서 직접 만든 DB (`UPSTASH_REDIS_REST_*`)
+> - 13·15절의 일정과 런칭 체크리스트는 추수감사절 당시 기록이다.
+
 > **Claude Code에게**: 이 문서가 단일 기준(source of truth)이다. 범위 밖 기능은 추가하지 말 것. 미션 데이터는 같은 폴더의 `missions.ts`를 `src/data/missions.ts`로 그대로 사용한다. 막히는 결정이 있으면 이 문서의 "결정 사항"을 따르고, 없으면 가장 단순한 쪽을 택한다.
 
 ---
