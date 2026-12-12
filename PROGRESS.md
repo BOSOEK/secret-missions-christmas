@@ -57,9 +57,9 @@ The owner works from a **shared PC-bang (internet cafe) Windows machine**:
 - Not yet verified: a full multi-phone game (join → done/caught → unwrap → share results).
 
 ## Next: v2 (planned, not started)
-[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release (target 2026-12-18): Secret Santa draw inside the same room
-("one room, two secrets"), English + Spanish, and host-written missions with an opt-in shared pool per language
-(no moderation, by owner decision). Read it before starting feature work.
+[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release (target 2026-12-16): English + Spanish, and host-written
+missions with an opt-in shared pool per language (no moderation, by owner decision). Secret Santa was considered and
+deliberately deferred to next season (reasons in SPEC_V2 §16). Read it before starting feature work.
 
 ## Open items / ideas
 - [ ] Full multi-device playtest on production.
