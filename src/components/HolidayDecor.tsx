@@ -27,7 +27,7 @@ export function HolidayBackdrop() {
 
 export function LightString() {
   return (
-    <div aria-hidden className="light-string flex h-[34px] shrink-0 justify-center overflow-hidden">
+    <div aria-hidden className="light-string flex h-[38px] shrink-0 justify-center overflow-x-clip">
       {Array.from({ length: SEGMENTS }, (_, s) => (
         <svg key={s} width={SEGMENT} height={34} viewBox={`0 0 ${SEGMENT} 34`} className="shrink-0 overflow-visible">
           <path d="M0 4 Q48 22 96 4" fill="none" stroke="#1f3a2b" strokeOpacity="0.55" strokeWidth="1.4" />

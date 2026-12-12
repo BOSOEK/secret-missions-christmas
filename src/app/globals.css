@@ -127,9 +127,17 @@ body {
 .tree-light-3 { animation-delay: -1.6s; }
 .star { filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.8)); }
 
+/* Windows "Show animations" off (common on shared/performance-tuned PCs) also reports reduce.
+   Keep the opacity-only twinkle, drop the scaling, and let the snow drift down slowly. */
 @media (prefers-reduced-motion: reduce) {
-  .glow, .snow, .bulb, .bulb-glow, .tree-light { animation: none; }
-  .bulb-glow { opacity: 0.35; }
+  .glow { animation-name: glow-fade; }
+  .snow { animation-duration: 60s; }
+  .snow-far { animation-duration: 80s; }
+  .snow-near { animation-duration: 45s; }
+}
+@keyframes glow-fade {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
 }
 
 @keyframes fade-up {
