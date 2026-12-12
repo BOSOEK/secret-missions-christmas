@@ -8,12 +8,13 @@ import { MissionCard } from "@/components/MissionCard";
 import { PlayerList } from "@/components/PlayerList";
 import { ShareBox } from "@/components/ShareBox";
 import { ResultList } from "@/components/ResultList";
-import { ApiError, postJSON, shareOrCopy } from "@/lib/client";
+import { ApiError, errorText, postJSON, shareOrCopy } from "@/lib/client";
 import { loadSession, saveSession } from "@/lib/storage";
 import { summarize } from "@/lib/results";
 import type { RoomView, StoredSession } from "@/lib/types";
 import { THEME } from "@/config/theme";
 import { useLang } from "@/i18n/LangProvider";
+import { LangToggle } from "@/components/LangToggle";
 
 const POLL_MS = 5000;
 
@@ -24,7 +25,7 @@ type Load =
   | { kind: "ready"; view: RoomView };
 
 export default function TableClient({ code }: { code: string }) {
-  const { lang, t } = useLang();
+  const { lang, t, adoptRoomLang } = useLang();
   const [session, setSession] = useState<StoredSession | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -41,12 +42,14 @@ export default function TableClient({ code }: { code: string }) {
       const res = await fetch(`/api/rooms/${code}?${qs}`, { cache: "no-store" });
       if (res.status === 404) return setLoad({ kind: "missing" });
       if (!res.ok) throw new Error(res.statusText);
-      setLoad({ kind: "ready", view: (await res.json()) as RoomView });
+      const view = (await res.json()) as RoomView;
+      adoptRoomLang(view.lang);
+      setLoad({ kind: "ready", view });
     } catch {
       // Keep showing the last good view on transient errors.
       setLoad((prev) => (prev.kind === "ready" ? prev : { kind: "error" }));
     }
-  }, [code, lang]);
+  }, [code, lang, adoptRoomLang]);
 
   // Restore this device's seat at the table. localStorage is client-only, so this runs after hydration.
   useEffect(() => {
@@ -124,7 +127,10 @@ function MissingTable() {
 function TableHeader({ view }: { view: RoomView }) {
   const { t } = useLang();
   return (
-    <header className="text-center">
+    <header className="flex flex-col gap-1 text-center">
+      <div className="mb-1 flex justify-end">
+        <LangToggle />
+      </div>
       <p className="text-sm font-bold uppercase tracking-widest text-holly">{t.table.eyebrow}</p>
       <h1 className="font-display text-3xl font-bold">{view.tableName}</h1>
       <p className="text-sm text-pine/60">{t.table.peopleCount(view.playerCount)}</p>
@@ -155,9 +161,8 @@ function JoinForm({
       track("player_joined");
       onJoined(res);
     } catch (err) {
-      // TODO(SPEC_V2 §5): switch to an error code before server messages are translated.
-      if (err instanceof ApiError && err.status === 409 && /revealed/i.test(err.message)) return onRevealed();
-      setError((err as Error).message);
+      if (err instanceof ApiError && err.code === "already_revealed") return onRevealed();
+      setError(errorText(t, err));
       setBusy(false);
     }
   }
@@ -219,7 +224,7 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
       if (action === "caught") track("status_caught");
       onChange();
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorText(t, err));
       onChange();
     } finally {
       setBusy(false);
@@ -233,7 +238,7 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
       track("reveal_clicked");
       onChange();
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorText(t, err));
       setBusy(false);
       setConfirming(false);
     }
@@ -319,7 +324,7 @@ function MyMission({ view, session, onChange }: { view: RoomView; session: Store
 }
 
 function Results({ view, joined }: { view: RoomView; joined: boolean }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const { sorted, mvp, done, total } = summarize(view.players);
   const [note, setNote] = useState("");
 
@@ -355,7 +360,7 @@ function Results({ view, joined }: { view: RoomView; joined: boolean }) {
       <div className="flex flex-col gap-3 pb-4">
         <Button onClick={share}>{t.results.share}</Button>
         {note ? <p className="text-center text-sm font-semibold text-green-700">{note}</p> : null}
-        <Link href="/" className={buttonClass("secondary")}>
+        <Link href={lang === "es" ? "/es" : "/"} className={buttonClass("secondary")}>
           {t.results.playAgain}
         </Link>
       </div>

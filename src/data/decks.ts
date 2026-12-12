@@ -1,9 +1,10 @@
 import type { Lang } from "@/i18n";
 import { MISSIONS, type Mission } from "./missions";
+import { MISSIONS_ES } from "./missions.es";
 
 // Default decks per language. Every deck uses the same ids and levels so a room can show
-// each device its own language. Languages without a deck yet fall back to English.
-const DECKS: Partial<Record<Lang, Mission[]>> = { en: MISSIONS };
+// each device its own language.
+const DECKS: Record<Lang, Mission[]> = { en: MISSIONS, es: MISSIONS_ES };
 
 export const DEFAULT_IDS: readonly number[] = MISSIONS.map((m) => m.id);
 

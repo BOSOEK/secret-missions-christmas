@@ -9,6 +9,7 @@ import { MissionCard } from "@/components/MissionCard";
 import { TrackedLink } from "@/components/TrackedLink";
 import { buttonClass } from "@/components/Button";
 import { useLang } from "@/i18n/LangProvider";
+import { LangToggle } from "@/components/LangToggle";
 
 function pick(exclude?: number): number {
   const pool = DEFAULT_IDS.filter((id) => id !== exclude);
@@ -36,10 +37,13 @@ export default function SoloMission() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 py-8">
-      <Link href="/" className="text-sm font-semibold text-pine/60">
-        {t.common.back}
-      </Link>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 py-6">
+      <div className="flex items-center justify-between">
+        <Link href={lang === "es" ? "/es" : "/"} className="text-sm font-semibold text-pine/60">
+          {t.common.back}
+        </Link>
+        <LangToggle />
+      </div>
       <header className="text-center">
         <h1 className="font-display text-4xl font-bold">{t.solo.title}</h1>
         <p className="mt-2 text-pine/70">{t.solo.sub}</p>

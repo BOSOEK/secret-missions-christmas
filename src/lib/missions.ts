@@ -10,6 +10,16 @@ import type { Level } from "@/data/missions";
  */
 export type MissionView = { key: string; text: string; level: Level; custom: boolean };
 export type CustomMission = { text: string; level: Level };
+export type MissionSource = "default" | "mixed" | "custom";
+
+// Limits for host-written missions (SPEC_V2 §4.2), shared by the create form and the API.
+export const MISSION_TEXT_MIN = 3;
+export const MISSION_TEXT_MAX = 120;
+export const MAX_ROOM_MISSIONS = 60;
+export const MIN_CUSTOM_ONLY = 5;
+export const DEFAULT_CUSTOM_LEVEL: Level = 2;
+
+export const cleanMissionText = (raw: string) => raw.trim().replace(/\s+/g, " ");
 
 export const defaultKey = (id: number) => `d:${id}`;
 export const DEFAULT_KEYS: readonly string[] = DEFAULT_IDS.map(defaultKey);

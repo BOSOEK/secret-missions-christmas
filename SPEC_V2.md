@@ -135,38 +135,38 @@ v1 규칙 유지: 모든 응답은 JSON, 에러는 `{ error }`, 토큰은 본인
 - [x] 방에 `lang`, `missionSource` 저장. 값이 없는 v1 방은 `en` / `default`로 처리
 - [x] `GET /api/rooms/[code]?lang=` 지원, 미션 객체 `{ key, text, level, custom }`
 - [x] i18n 구조: `src/i18n/index.ts`(`Lang`, `getDict`, `isLang`), `src/i18n/en.ts`(`Dict`), `LangProvider` / `useLang()`. 화면 문구 전부 영어 사전으로 이전, `THEME`은 이모지·색상만
-- [x] 언어별 기본 덱 구조 `src/data/decks.ts`(`getDeck`). 지금은 `en`만 있음
+- [x] 언어별 기본 덱 구조 `src/data/decks.ts`(`getDeck`). `en`, `es`
 - [x] 방장 공개 버튼을 하단 고정에서 페이지 맨 아래로 이동 (휴대폰에서 Done / Got caught / Swap을 가리던 문제)
 
 ### 방 만들기: 미션 구성
-- [ ] `/create`에 "Customize missions" 접이식 영역 (4.6)
-- [ ] 구성 방식 선택 `default` / `mixed` / `custom` (4.1)
-- [ ] 직접 입력: 한 줄씩 추가·삭제, 3~120자, 방당 최대 60개, 난이도 선택(기본 Sneaky) (4.2)
-- [ ] `custom`인데 미션이 5개 미만이면 만들기 버튼 비활성 + 안내 문구
-- [ ] `POST /api/rooms` 확장: `missionSource`, `customMissions` 검증, `room:{code}:custom` 저장, 구성에 맞는 덱 생성 (6·7절)
-- [ ] 방 화면에서 직접 쓴 미션에 "✍️ Host's mission" 표시
+- [x] `/create`에 "Customize missions" 접이식 영역 (4.6)
+- [x] 구성 방식 선택 `default` / `mixed` / `custom` (4.1)
+- [x] 직접 입력: 한 줄씩 추가·삭제, 3~120자, 방당 최대 60개, 난이도 선택(기본 Sneaky) (4.2)
+- [x] `custom`인데 미션이 5개 미만이면 만들기 버튼 비활성 + 안내 문구
+- [x] `POST /api/rooms` 확장: `missionSource`, `customMissions` 검증, `room:{code}:custom` 저장, 구성에 맞는 덱 생성 (6·7절)
+- [x] 방 화면에서 직접 쓴 미션에 "✍️ Host's mission" 표시
 
 ### 공유 미션 풀
-- [ ] 공유 체크박스(기본 켜짐) + 실명 주의 문구 (4.4)
-- [ ] `share` 처리: `ugc:{lang}:missions`에 저장, ugcId로 중복 제거, `ugc:{lang}:picks` 선택 횟수 +1 (6절)
-- [ ] `GET /api/missions/community`: 20개씩, 선택 횟수 순, IP당 분당 30회 (7절)
-- [ ] `/create`에 다른 방장 미션 목록: "+ Add", 더 보기, 빈 목록 문구 (4.3)
-- [ ] `pickedUgcIds` 처리: 방 `custom`에 복사 + 선택 횟수 +1
+- [x] 공유 체크박스(기본 켜짐) + 실명 주의 문구 (4.4)
+- [x] `share` 처리: `ugc:{lang}:missions`에 저장, ugcId로 중복 제거, `ugc:{lang}:picks` 선택 횟수 +1 (6절)
+- [x] `GET /api/missions/community`: 20개씩, 선택 횟수 순, IP당 분당 30회 (7절)
+- [x] `/create`에 다른 방장 미션 목록: "+ Add", 더 보기, 빈 목록 문구 (4.3)
+- [x] `pickedUgcIds` 처리: 방 `custom`에 복사 + 선택 횟수 +1
 
 ### 다국어 · 스페인어
-- [ ] `src/i18n/es.ts` (`en.ts`와 같은 모양)
-- [ ] 스페인어 덱 `src/data/missions.es.ts` 100개를 만들어 `decks.ts`에 등록 (5절 규칙)
-- [ ] 기기별 언어 결정: `localStorage["sm:lang"]` → `navigator.language` → 방 언어. `LangProvider`에 연결
-- [ ] 방 화면·솔로 모드에 EN/ES 토글
-- [ ] `/es` 랜딩(서버 렌더링), `/` ↔ `/es` 언어 링크, 페이지별 `<html lang>` 맞추기
-- [ ] 방 만들 때 방 언어 저장 (4.5)
-- [ ] 서버 에러 메시지 다국어화: 에러 코드로 응답하고 클라이언트가 사전에서 표시. `JoinForm`의 "revealed" 정규식 판별도 코드로 교체
-- [ ] OG 이미지·메타데이터 스페인어 연결 (`/api/og`는 `?lang`과 방 언어를 이미 지원함)
+- [x] `src/i18n/es.ts` (`en.ts`와 같은 모양)
+- [x] 스페인어 덱 `src/data/missions.es.ts` 100개를 만들어 `decks.ts`에 등록 (5절 규칙)
+- [x] 기기별 언어 결정: `localStorage["sm:lang"]` → `navigator.language` → 방 언어. `LangProvider`에 연결
+- [x] 방 화면·솔로 모드에 EN/ES 토글
+- [x] `/es` 랜딩(서버 렌더링), `/` ↔ `/es` 언어 링크, 페이지별 `<html lang>` 맞추기
+- [x] 방 만들 때 방 언어 저장 (4.5)
+- [x] 서버 에러 메시지 다국어화: 에러 코드로 응답하고 클라이언트가 사전에서 표시. `JoinForm`의 "revealed" 정규식 판별도 코드로 교체
+- [x] OG 이미지·메타데이터 스페인어 연결 (`/api/og`는 `?lang`과 방 언어를 이미 지원함)
 
 ### 분석 · 마무리
-- [ ] 분석 이벤트 (9절)
+- [x] 분석 이벤트 (9절)
 - [ ] 12절 테스트 체크리스트 전부 통과 (실제 휴대폰)
-- [ ] PROGRESS.md 갱신
+- [x] PROGRESS.md 갱신
 
 ## 12. 테스트 체크리스트
 - [ ] v2 배포 전에 만든 방(숫자 `missionId`)이 배포 후에도 열리고, 상태 변경과 공개가 된다.

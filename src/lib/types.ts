@@ -1,9 +1,9 @@
 import type { Lang } from "@/i18n";
-import type { MissionView } from "./missions";
+import type { MissionSource, MissionView } from "./missions";
 
+export type { MissionSource };
 export type PlayerStatus = "pending" | "done" | "caught";
 export type RoomStatus = "playing" | "revealed";
-export type MissionSource = "default" | "mixed" | "custom";
 
 export type Player = {
   id: string;

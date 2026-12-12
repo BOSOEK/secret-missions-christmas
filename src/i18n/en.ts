@@ -5,6 +5,7 @@ const { emoji, accentEmoji, revealEmoji } = THEME;
 /**
  * English UI copy. Every other language file must have the same shape (see `Dict`).
  * Holiday-specific wording lives here too; emoji and colors come from THEME.
+ * Error strings may contain `{min}` / `{max}` placeholders (see formatError in src/lib/client.ts).
  */
 export const en = {
   meta: {
@@ -14,6 +15,7 @@ export const en = {
     joinTitle: (table: string) => `Join ${table} — Secret Missions ${emoji}`,
     joinDescription: "You've been invited to a secret mission at the table. Tap to get yours.",
     resultsDescription: "See who pulled off their secret mission — and who got caught. Play free at your table.",
+    ogLocale: "en_US",
   },
   common: {
     appName: "Secret Missions",
@@ -24,6 +26,7 @@ export const en = {
     resultsHeadline: (table: string, done: number, total: number) =>
       `${table} pulled off ${done}/${total} secret missions ${emoji}`,
     joinInvite: (table: string) => `Join ${table} for secret missions ${emoji}`,
+    langLabel: "Language",
   },
   levels: {
     1: "🟢 Easy",
@@ -44,6 +47,7 @@ export const en = {
       { emoji: "🤫", title: "Get a secret mission", text: "Everyone gets their own mission on their phone. Don't let anyone see it." },
       { emoji: revealEmoji, title: "Unwrap at dessert", text: "The host unwraps all missions. See who pulled it off — and who got caught." },
     ],
+    customTeaser: "Write your own missions, or use ones other hosts shared.",
     footer: "Free. No sign-up. Made with love from Korea 🇰🇷",
   },
   create: {
@@ -56,6 +60,36 @@ export const en = {
     busy: "Setting the table…",
     submit: "Create table 🍽️",
   },
+  customize: {
+    open: "✍️ Customize missions",
+    close: "Hide mission options",
+    sourceTitle: "Which missions?",
+    sources: {
+      default: { title: "Our 100 missions", text: "Ready to go. Nothing to write." },
+      mixed: { title: "Ours + your own", text: "Add a few inside jokes to our deck." },
+      custom: { title: "Only your own", text: "Write every mission yourself." },
+    },
+    addLabel: "Write a mission",
+    addPlaceholder: "Get Uncle Bob to talk about fishing",
+    levelLabel: "Difficulty",
+    add: "Add",
+    remove: "Remove",
+    count: (n: number, max: number) => `${n}/${max} missions added`,
+    needMore: (n: number, min: number) => `Add at least ${min} missions (${n}/${min}).`,
+    empty: "No missions added yet.",
+    fromOthers: "from other hosts",
+    shareLabel: "Share my missions with other hosts",
+    shareHint: "Don't include real names if you share.",
+    poolTitle: "Missions other hosts shared",
+    poolOpen: "👀 Browse missions other hosts shared",
+    poolLoading: "Loading…",
+    poolEmpty: "Be the first to share a mission!",
+    poolMore: "Show more",
+    poolAdd: "+ Add",
+    poolAdded: "Added ✓",
+    poolPicks: (n: number) => `picked ${n}×`,
+    poolError: "Couldn't load shared missions. Try again.",
+  },
   solo: {
     title: "Your secret mission 🤫",
     sub: "Pull it off at dinner without anyone noticing.",
@@ -67,6 +101,7 @@ export const en = {
     noPeeking: "Make sure nobody's peeking 👀",
     label: "Secret mission",
     hide: "Hide 🙈",
+    hostMission: "✍️ Host's mission",
   },
   share: {
     invite: "Invite the table 👇",
@@ -123,6 +158,24 @@ export const en = {
     resultsSub: "Get your own table's secret missions — free, no sign-up.",
     mvp: (name: string) => `🏆 MVP: ${name}`,
   },
+  errors: {
+    name_required: "Please enter a name.",
+    name_too_long: "Names can be up to {max} characters.",
+    create_failed: "Couldn't create a table. Please try again.",
+    table_cleared: "This table has been cleared 🍽️",
+    already_revealed: "Missions already revealed!",
+    table_full: "This table is full ({max} players max).",
+    not_your_mission: "That's not your mission.",
+    already_swapped: "You already swapped your mission.",
+    unknown_action: "Unknown action.",
+    host_only: "Only the host can reveal missions.",
+    slow_down: "Slow down a little and try again in a minute.",
+    mission_length: "Missions need {min}–{max} characters.",
+    too_many_missions: "A table can have up to {max} of its own missions.",
+    not_enough_missions: "Add at least {min} missions, or use ours.",
+    generic: "Something went wrong. Please try again.",
+  },
 };
 
 export type Dict = typeof en;
+export type ErrorCode = keyof Dict["errors"];

@@ -29,7 +29,7 @@ export function MissionCard({
   onToggle,
   tilt = -1.5,
 }: {
-  mission: { text: string; level: Level };
+  mission: { text: string; level: Level; custom?: boolean };
   hidden?: boolean;
   onToggle?: () => void;
   tilt?: number;
@@ -61,6 +61,7 @@ export function MissionCard({
             <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-pine/50">{t.card.label}</span>
             <LevelBadge level={mission.level} />
           </div>
+          {mission.custom ? <span className="-mt-2 text-sm font-semibold text-holly">{t.card.hostMission}</span> : null}
           <p className="font-display text-[26px] font-semibold leading-snug text-pine">{mission.text}</p>
           {onToggle && hidden === false ? (
             <button type="button" onClick={onToggle} className="mt-auto self-start text-sm font-semibold text-pine/60 underline underline-offset-4">

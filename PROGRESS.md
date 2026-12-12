@@ -6,7 +6,7 @@ Last updated: 2026-12-12. Read this first, then [SPEC.md](./SPEC.md) and [SPEC_V
 - The app is the Thanksgiving MVP from SPEC.md, reskinned for Christmas. It is **live and working**:
   https://secret-missions-christmas.vercel.app (room creation verified in production).
 - Every push to `main` on GitHub (`BOSOEK/secret-missions-christmas`) auto-deploys to production.
-- The product flow, API and data model are unchanged from SPEC.md. Only theme, copy, deck, TTL and deploy setup changed.
+- On top of the SPEC.md flow, v2 adds Spanish and host-written missions with a shared pool (see "v2 progress").
 
 ## What changed vs SPEC.md
 | Area | SPEC.md (Thanksgiving) | Now (Christmas) | Where |
@@ -32,19 +32,36 @@ The to-do checklist in **SPEC_V2.md §11** is the source of truth for what is do
   - v1 data (numeric `missionId`, numeric deck entries) is upgraded on read in `src/lib/room.ts` (`toPlayer`, `drawMission`); nothing is migrated in Redis.
   - Rooms now store `lang` and `missionSource` (both default to `en` / `default` when absent, i.e. v1 rooms).
   - `room:{code}:custom` is only read when `missionSource !== "default"`.
-- **Default decks.** `src/data/decks.ts` maps language → deck (`getDeck`). Only `en` exists; other languages fall back to it.
+- **Default decks.** `src/data/decks.ts` maps language → deck (`getDeck`): `en` (`missions.ts`) and `es` (`missions.es.ts`), same ids and levels.
 - **API.** `GET /api/rooms/[code]` accepts `?lang=`; mission objects are now `{ key, text, level, custom }`. Server resolves default-deck text in the requested language.
 - **i18n.**
   - `src/i18n/index.ts` (`Lang`, `getDict`, `isLang`) and `src/i18n/en.ts`, the shape every language must match (`Dict`).
-  - Client components read copy via `useLang()` from `src/i18n/LangProvider.tsx`, mounted in `layout.tsx` with a fixed `en` for now.
-  - Per-device switching plugs into the provider (SPEC_V2 §11, Spanish section).
+  - Client components read copy via `useLang()` from `src/i18n/LangProvider.tsx`, mounted in `layout.tsx`.
 - **Verified.**
   - tsc, lint and build pass.
   - Isolated checks of key parsing, v1 upgrade and custom/default resolution passed.
   - `/`, `/create`, `/mission` text is identical to production.
   - Production API check after deploy: create → view → reroll works (mission key changed, `rerolled: true`).
   - Still to check in production: a room created before the v2 deploy (SPEC_V2 §12 first item).
-- **Known follow-ups** (listed in SPEC_V2 §11): server error messages are English-only; `JoinForm` detects "already revealed" by regex on the English message.
+
+**Feature work (done in code; deploy and real-phone check pending, SPEC_V2 §12)**
+- **Mission customizer** (`src/components/MissionCustomizer.tsx`, used by `src/app/create/page.tsx`).
+  - Collapsible; source `default` / `mixed` / `custom`; write missions (3–120 chars, max 60 per room, level defaults to Sneaky). Enter adds a line.
+  - `custom` with fewer than 5 missions disables the create button.
+  - "Missions from other hosts" (`PoolBrowser`) loads only when the host taps the button; same language only; picks are dropped if the room language changes.
+  - The share checkbox (default on) applies to **written** missions only; picked ones are already in the pool.
+- **Room creation** (`createRoom` in `src/lib/room.ts`): validates, dedupes (by normalized text), stores `room:{code}:custom`, builds the deck for the source. `mixed` with nothing added becomes `default`. Pool writes run after the room exists and never fail room creation.
+- **Shared pool** (`src/lib/ugc.ts`): `ugc:{lang}:missions` (hash, ugcId → JSON) + `ugc:{lang}:picks` (zset), no TTL. ugcId = first 12 hex chars of sha1(normalized text), so the same sentence shared twice is one entry whose pick count goes up. `GET /api/missions/community?lang=&offset=` returns 20 per page, most picked first, read rate limit 30/min per IP.
+- **Error codes** (`src/lib/errors.ts`): the API returns `{ error, code, params }`; the client shows `errorText(t, err)` from the dictionary. `JoinForm` checks `code === "already_revealed"`.
+- **Spanish.**
+  - `src/i18n/es.ts` (neutral Latin American, "tú") and a 100-mission Spanish deck (adapted, not literal). **Not yet reviewed by a native speaker.**
+  - Language per device: `localStorage["sm:lang"]` → `navigator.language` → room language (`adoptRoomLang`). `/` is always English, `/es` always Spanish (server-rendered, `src/components/Landing.tsx`, hreflang alternates).
+  - EN/ES toggle (`src/components/LangToggle.tsx`) on landing, create, solo and the table screen.
+  - The room stores the creator's language; it drives OG image/metadata and the default for new devices.
+  - Root `<html lang>` is static `en`; `LangProvider` sets `document.documentElement.lang` client-side.
+- **Host's mission badge** on cards and results when `mission.custom`.
+- **Analytics** (`@vercel/analytics` `track`): `room_created` {source, lang, customCount, pickedCount, share}, `customize_opened`, `community_mission_picked`, `lang_switched` {to}.
+- **Verified so far**: tsc, lint, build. Server logic run against an in-memory fake Redis: default/custom/mixed creation, `not_enough_missions` / `mission_length` errors, joining and reroll in a custom room, dedupe + pick counts in the pool, pool isolated per language, `mixed` with nothing → `default`, and a hand-made v1 room (numeric `missionId`/deck) viewing and rerolling.
 
 ## Infrastructure
 | Piece | Setup |
@@ -54,7 +71,7 @@ The to-do checklist in **SPEC_V2.md §11** is the source of truth for what is do
 | Git integration | Vercel ↔ GitHub `BOSOEK/secret-missions-christmas`, production branch `main` |
 | Redis | Upstash database created directly on upstash.com (not via the Vercel Marketplace; the Vercel-managed Upstash account's free slot is used by the Thanksgiving DB). Region us-east-1 to match Vercel functions (`iad1`). |
 | Env vars (Vercel) | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, **Production only**. Preview deployments have no Redis until Preview is ticked for both. `src/lib/redis.ts` also accepts `KV_REST_API_URL` / `KV_REST_API_TOKEN`. |
-| Redis keys | `room:{code}`, `room:{code}:players`, `room:{code}:deck`, rate limit `sm:rl:*`. Own DB, so no prefix needed. |
+| Redis keys | `room:{code}`, `room:{code}:players`, `room:{code}:deck`, `room:{code}:custom` (30-day TTL); shared pool `ugc:{lang}:missions`, `ugc:{lang}:picks` (no TTL); rate limits `sm:rl:*`, `sm:rl:read:*`. Own DB, so no prefix needed. |
 
 ## Working environment (important)
 The owner works from a **shared PC-bang (internet cafe) Windows machine**:
@@ -79,10 +96,10 @@ The owner works from a **shared PC-bang (internet cafe) Windows machine**:
 - Production: `/`, `/create`, `/mission` return 200; `/api/og` renders the Christmas card; unknown room returns the app's JSON 404; the owner created a room successfully.
 - Not yet verified: a full multi-phone game (join → done/caught → unwrap → share results).
 
-## Next: v2 (planned, not started)
-[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release: English + Spanish, and host-written
+## v2 scope
+[SPEC_V2.md](./SPEC_V2.md) is the agreed plan: English + Spanish, and host-written
 missions with an opt-in shared pool per language (no moderation, by owner decision). Secret Santa was considered and
-deliberately deferred to next season (reasons in SPEC_V2 §15). Read it before starting feature work.
+deliberately deferred to next season (reasons in SPEC_V2 §15). The code for all of it is in; what is left is the §12 real-phone test.
 
 ## Open items / ideas
 - [ ] Full multi-device playtest on production.

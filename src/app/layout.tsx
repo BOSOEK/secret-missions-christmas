@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={DEFAULT_LANG} className={`${fredoka.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <LangProvider lang={DEFAULT_LANG}>{children}</LangProvider>
+        <LangProvider>{children}</LangProvider>
         <Analytics />
       </body>
     </html>

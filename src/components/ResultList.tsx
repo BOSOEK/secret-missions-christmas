@@ -36,7 +36,10 @@ export function ResultList({ players, mvpId, meId }: { players: PublicPlayer[]; 
             {p.mission ? (
               <>
                 <p className="mb-2 text-[17px] leading-snug">{p.mission.text}</p>
-                <LevelBadge level={p.mission.level} />
+                <span className="flex flex-wrap items-center gap-2">
+                  <LevelBadge level={p.mission.level} />
+                  {p.mission.custom ? <span className="text-xs font-semibold text-holly">{t.card.hostMission}</span> : null}
+                </span>
               </>
             ) : null}
             {isMvp ? <p className="mt-2 text-sm font-bold text-holly">{t.results.mvpBadge}</p> : null}
