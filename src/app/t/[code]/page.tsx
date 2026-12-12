@@ -2,24 +2,26 @@ import type { Metadata } from "next";
 import { normalizeCode } from "@/lib/code";
 import { getRoomView } from "@/lib/room";
 import { summarize } from "@/lib/results";
-import { THEME } from "@/config/theme";
+import { getDict } from "@/i18n";
 import TableClient from "./TableClient";
 
 export async function generateMetadata({ params }: PageProps<"/t/[code]">): Promise<Metadata> {
   const code = normalizeCode((await params).code);
   const og = `/api/og${code ? `?code=${code}` : ""}`;
-  let title = `${THEME.appName} — ${THEME.holiday} Edition ${THEME.emoji}`;
-  let description: string = THEME.heroSub;
+  let t = getDict("en");
+  let title = t.meta.title;
+  let description = t.meta.description;
   if (code) {
     try {
       const room = await getRoomView(code);
+      t = getDict(room.lang);
       if (room.status === "revealed") {
         const { done, total } = summarize(room.players);
-        title = `${room.tableName} pulled off ${done}/${total} secret missions ${THEME.emoji}`;
-        description = "See who pulled off their secret mission — and who got caught. Play free at your table.";
+        title = t.common.resultsHeadline(room.tableName, done, total);
+        description = t.meta.resultsDescription;
       } else {
-        title = `Join ${room.tableName} — ${THEME.appName} ${THEME.emoji}`;
-        description = "You've been invited to a secret mission at the table. Tap to get yours.";
+        title = t.meta.joinTitle(room.tableName);
+        description = t.meta.joinDescription;
       }
     } catch {
       // Unknown / expired table: keep defaults.

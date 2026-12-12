@@ -3,7 +3,8 @@
 // Rules for any new mission: family-friendly, doable at a dinner table,
 // no politics/religion, no humiliating anyone, no physical risk, no wasting food.
 
-export type Mission = { id: number; text: string; level: 1 | 2 | 3 };
+export type Level = 1 | 2 | 3;
+export type Mission = { id: number; text: string; level: Level };
 
 export const MISSIONS: Mission[] = [
   // ── Easy 🟢 ──────────────────────────────────────────────
@@ -112,9 +113,3 @@ export const MISSIONS: Mission[] = [
   { id: 99, level: 3, text: "Get someone to hum a song and have another person guess it." },
   { id: 100, level: 3, text: "Answer one question with \"Ho ho ho.\" and keep a completely straight face." },
 ];
-
-export const LEVEL_LABEL: Record<Mission["level"], string> = {
-  1: "🟢 Easy",
-  2: "🟡 Sneaky",
-  3: "🔴 Legendary",
-};

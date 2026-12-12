@@ -1,25 +1,36 @@
 import { nanoid } from "nanoid";
-import { MISSIONS, type Mission } from "@/data/missions";
+import { DEFAULT_LANG, isLang, type Lang } from "@/i18n";
 import { redis } from "./redis";
 import { generateCode } from "./code";
-import type { Player, PlayerStatus, PublicPlayer, RoomStatus, RoomView } from "./types";
+import {
+  DEFAULT_KEYS,
+  isKnownKey,
+  normalizeKey,
+  resolveMission,
+  type CustomMission,
+} from "./missions";
+import type {
+  MissionSource,
+  Player,
+  PlayerStatus,
+  PublicPlayer,
+  RoomStatus,
+  RoomView,
+  StoredPlayer,
+} from "./types";
 
 export const ROOM_TTL = 60 * 60 * 24 * 30; // 30 days
 export const MAX_PLAYERS = 30;
 
-const MISSION_BY_ID = new Map(MISSIONS.map((m) => [m.id, m]));
 const roomKey = (code: string) => `room:${code}`;
 const playersKey = (code: string) => `room:${code}:players`;
 const deckKey = (code: string) => `room:${code}:deck`;
+const customKey = (code: string) => `room:${code}:custom`;
 
 export class RoomError extends Error {
   constructor(public status: number, message: string) {
     super(message);
   }
-}
-
-export function getMission(id: number): Mission {
-  return MISSION_BY_ID.get(id) ?? MISSIONS[0];
 }
 
 export function cleanName(raw: unknown, max = 20): string {
@@ -28,18 +39,6 @@ export function cleanName(raw: unknown, max = 20): string {
   if (name.length < 1) throw new RoomError(400, "Please enter a name.");
   if (name.length > max) throw new RoomError(400, `Names can be up to ${max} characters.`);
   return name;
-}
-
-/** Draw a mission from the room deck; if the deck is empty, allow duplicates. */
-async function drawMission(code: string, exclude?: number): Promise<number> {
-  for (let i = 0; i < 3; i++) {
-    const popped = await redis.spop<string>(deckKey(code));
-    if (popped == null) break;
-    const id = Number(popped);
-    if (id !== exclude && MISSION_BY_ID.has(id)) return id;
-  }
-  const pool = MISSIONS.filter((m) => m.id !== exclude);
-  return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
 /** hgetall returns a flat [k, v, k, v] array when automatic deserialization is off. */
@@ -54,38 +53,85 @@ async function hgetallObj(key: string): Promise<Record<string, string>> {
   return Object.fromEntries(Object.entries(raw as object).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]));
 }
 
-async function readRoom(code: string) {
+type Room = {
+  tableName: string;
+  hostToken: string;
+  status: RoomStatus;
+  lang: Lang;
+  missionSource: MissionSource;
+};
+
+async function readRoom(code: string): Promise<Room> {
   const room = await hgetallObj(roomKey(code));
   if (!room.tableName) throw new RoomError(404, "This table has been cleared 🍽️");
   return {
     tableName: String(room.tableName),
     hostToken: String(room.hostToken),
-    status: (room.status === "revealed" ? "revealed" : "playing") as RoomStatus,
+    status: room.status === "revealed" ? "revealed" : "playing",
+    // v1 rooms have neither field: they are English rooms on the default deck.
+    lang: isLang(room.lang) ? room.lang : DEFAULT_LANG,
+    missionSource: room.missionSource === "mixed" || room.missionSource === "custom" ? room.missionSource : "default",
   };
+}
+
+/** Room-only missions. Default-deck rooms never have any, so skip the round trip. */
+async function readCustom(code: string, source: MissionSource): Promise<Record<string, CustomMission>> {
+  if (source === "default") return {};
+  const raw = await hgetallObj(customKey(code));
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, JSON.parse(v) as CustomMission]));
+}
+
+/** Upgrades v1 records (numeric `missionId`) to `missionKey` on read. */
+function toPlayer(raw: string): Player {
+  const { missionId, missionKey, ...rest } = JSON.parse(raw) as StoredPlayer;
+  return { ...rest, missionKey: normalizeKey(missionKey ?? missionId) ?? DEFAULT_KEYS[0] };
 }
 
 async function readPlayers(code: string): Promise<Player[]> {
   const raw = await hgetallObj(playersKey(code));
   return Object.values(raw)
-    .map((v) => JSON.parse(v) as Player)
+    .map(toPlayer)
     .sort((a, b) => a.joinedAt - b.joinedAt);
 }
 
 async function readPlayer(code: string, playerId: string): Promise<Player | null> {
   const raw = await redis.hget<string>(playersKey(code), playerId);
-  return raw ? (JSON.parse(String(raw)) as Player) : null;
+  return raw ? toPlayer(String(raw)) : null;
 }
 
 async function writePlayer(code: string, player: Player) {
   await redis.hset(playersKey(code), { [player.id]: JSON.stringify(player) });
 }
 
-function newPlayer(name: string, missionId: number, isHost: boolean): Player {
+/** Every mission key the room can hand out, used when the deck runs dry. */
+function roomPool(source: MissionSource, custom: Record<string, CustomMission>): string[] {
+  const customKeys = Object.keys(custom);
+  if (source === "custom" && customKeys.length > 0) return customKeys;
+  if (source === "mixed") return [...DEFAULT_KEYS, ...customKeys];
+  return [...DEFAULT_KEYS];
+}
+
+/** Draw a mission from the room deck; if the deck is empty, allow duplicates from the room's pool. */
+async function drawMission(code: string, source: MissionSource, exclude?: string): Promise<string> {
+  const custom = await readCustom(code, source);
+  for (let i = 0; i < 3; i++) {
+    const popped = await redis.spop<string>(deckKey(code));
+    if (popped == null) break;
+    // v1 decks hold bare numeric ids.
+    const key = normalizeKey(String(popped));
+    if (key && key !== exclude && isKnownKey(key, custom)) return key;
+  }
+  const all = roomPool(source, custom);
+  const pool = all.length > 1 ? all.filter((k) => k !== exclude) : all;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function newPlayer(name: string, missionKey: string, isHost: boolean): Player {
   return {
     id: nanoid(8),
     name,
     token: nanoid(24),
-    missionId,
+    missionKey,
     rerolled: false,
     status: "pending",
     isHost,
@@ -96,6 +142,8 @@ function newPlayer(name: string, missionId: number, isHost: boolean): Player {
 export async function createRoom(tableNameRaw: unknown, hostNameRaw: unknown) {
   const tableName = cleanName(tableNameRaw, 40);
   const hostName = cleanName(hostNameRaw);
+  const lang: Lang = DEFAULT_LANG;
+  const missionSource: MissionSource = "default";
 
   // Atomically claim a free code (HSETNX only succeeds on a fresh key).
   let code = "";
@@ -109,15 +157,14 @@ export async function createRoom(tableNameRaw: unknown, hostNameRaw: unknown) {
   if (!code) throw new RoomError(503, "Couldn't create a table. Please try again.");
 
   const hostToken = nanoid(24);
-  const ids = MISSIONS.map((m) => m.id);
   const setup = redis.pipeline();
-  setup.hset(roomKey(code), { tableName, hostToken, status: "playing" });
-  setup.sadd(deckKey(code), ids[0], ...ids.slice(1));
+  setup.hset(roomKey(code), { tableName, hostToken, status: "playing", lang, missionSource });
+  setup.sadd(deckKey(code), DEFAULT_KEYS[0], ...DEFAULT_KEYS.slice(1));
   setup.expire(roomKey(code), ROOM_TTL);
   setup.expire(deckKey(code), ROOM_TTL);
   await setup.exec();
 
-  const host = newPlayer(hostName, await drawMission(code), true);
+  const host = newPlayer(hostName, await drawMission(code, missionSource), true);
   await writePlayer(code, host);
   await redis.expire(playersKey(code), ROOM_TTL);
 
@@ -131,27 +178,41 @@ export async function joinRoom(code: string, nameRaw: unknown) {
   if ((await redis.hlen(playersKey(code))) >= MAX_PLAYERS)
     throw new RoomError(409, "This table is full (30 players max).");
 
-  const player = newPlayer(name, await drawMission(code), false);
+  const player = newPlayer(name, await drawMission(code, room.missionSource), false);
   await writePlayer(code, player);
   return { playerId: player.id, playerToken: player.token };
 }
 
-export async function getRoomView(code: string, playerId?: string | null, token?: string | null): Promise<RoomView> {
-  const [room, players] = await Promise.all([readRoom(code), readPlayers(code)]);
+/**
+ * @param lang language for default-deck mission text; defaults to the room's language.
+ *             Host-written missions are always shown as written.
+ */
+export async function getRoomView(
+  code: string,
+  playerId?: string | null,
+  token?: string | null,
+  lang?: Lang,
+): Promise<RoomView> {
+  const room = await readRoom(code);
+  const [players, custom] = await Promise.all([readPlayers(code), readCustom(code, room.missionSource)]);
   const revealed = room.status === "revealed";
+  const viewLang = lang ?? room.lang;
+  const mission = (p: Player) => resolveMission(p.missionKey, viewLang, custom);
 
   const publicPlayers: PublicPlayer[] = players.map((p) => ({
     id: p.id,
     name: p.name,
     isHost: p.isHost,
     joinedAt: p.joinedAt,
-    ...(revealed ? { mission: getMission(p.missionId), status: p.status } : {}),
+    ...(revealed ? { mission: mission(p), status: p.status } : {}),
   }));
 
   const view: RoomView = {
     code,
     tableName: room.tableName,
     status: room.status,
+    lang: room.lang,
+    missionSource: room.missionSource,
     playerCount: players.length,
     players: publicPlayers,
   };
@@ -162,7 +223,7 @@ export async function getRoomView(code: string, playerId?: string | null, token?
       id: me.id,
       name: me.name,
       isHost: me.isHost,
-      mission: getMission(me.missionId),
+      mission: mission(me),
       status: me.status,
       rerolled: me.rerolled,
     };
@@ -183,7 +244,7 @@ export async function updatePlayer(code: string, playerId: string, token: unknow
 
   if (action === "reroll") {
     if (player.rerolled) throw new RoomError(409, "You already swapped your mission.");
-    player.missionId = await drawMission(code, player.missionId);
+    player.missionKey = await drawMission(code, room.missionSource, player.missionKey);
     player.rerolled = true;
     player.status = "pending";
   } else {

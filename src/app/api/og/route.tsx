@@ -6,6 +6,7 @@ import { normalizeCode } from "@/lib/code";
 import { getRoomView } from "@/lib/room";
 import { summarize } from "@/lib/results";
 import { THEME } from "@/config/theme";
+import { DEFAULT_LANG, getDict, isLang } from "@/i18n";
 
 const { cream, holly, pine, cranberry } = THEME.colors;
 
@@ -15,21 +16,26 @@ const fontsPromise = Promise.all([
 ]);
 
 export async function GET(req: NextRequest) {
-  const code = normalizeCode(req.nextUrl.searchParams.get("code") ?? "");
-  let headline: string = THEME.heroTitle;
-  let sub: string = THEME.shortPitch;
+  const q = req.nextUrl.searchParams;
+  const code = normalizeCode(q.get("code") ?? "");
+  const langParam = q.get("lang");
+  let t = getDict(isLang(langParam) ? langParam : DEFAULT_LANG);
+  let headline = t.landing.heroTitle;
+  let sub = t.common.shortPitch;
   let mvpLine = "";
 
   if (code) {
     try {
       const room = await getRoomView(code);
+      if (!isLang(langParam)) t = getDict(room.lang);
+      sub = t.common.shortPitch;
       if (room.status === "revealed") {
         const { done, total, mvp } = summarize(room.players);
-        headline = `${room.tableName} pulled off ${done}/${total} secret missions ${THEME.emoji}`;
-        sub = "Get your own table's secret missions — free, no sign-up.";
-        if (mvp) mvpLine = `🏆 MVP: ${mvp.name}`;
+        headline = t.common.resultsHeadline(room.tableName, done, total);
+        sub = t.og.resultsSub;
+        if (mvp) mvpLine = t.og.mvp(mvp.name);
       } else {
-        headline = `Join ${room.tableName} for secret missions ${THEME.emoji}`;
+        headline = t.common.joinInvite(room.tableName);
       }
     } catch {
       // Fall back to the generic card.
@@ -53,7 +59,7 @@ export async function GET(req: NextRequest) {
         }}
       >
         <div style={{ display: "flex", fontSize: 34, color: holly, fontWeight: 600 }}>
-          {THEME.accentEmoji} {THEME.appName} · {THEME.holiday} Edition
+          {t.og.edition}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", fontSize: 76, lineHeight: 1.1, color: pine, fontWeight: 700 }}>

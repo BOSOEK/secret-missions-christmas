@@ -2,7 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { THEME } from "@/config/theme";
+import { DEFAULT_LANG, getDict } from "@/i18n";
+import { LangProvider } from "@/i18n/LangProvider";
 import "./globals.css";
+
+const t = getDict(DEFAULT_LANG);
 
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
 
@@ -12,11 +16,11 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${THEME.appName} — ${THEME.holiday} Edition ${THEME.emoji}`,
-  description: THEME.heroSub,
+  title: t.meta.title,
+  description: t.meta.description,
   openGraph: {
-    title: THEME.heroTitle,
-    description: THEME.heroSub,
+    title: t.landing.heroTitle,
+    description: t.meta.description,
     images: [{ url: "/api/og", width: 1200, height: 630 }],
     type: "website",
   },
@@ -31,9 +35,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fredoka.variable} h-full antialiased`}>
+    <html lang={DEFAULT_LANG} className={`${fredoka.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        {children}
+        <LangProvider lang={DEFAULT_LANG}>{children}</LangProvider>
         <Analytics />
       </body>
     </html>

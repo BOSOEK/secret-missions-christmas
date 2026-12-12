@@ -1,6 +1,6 @@
 # Progress & Handoff — Christmas Edition
 
-Last updated: 2026-12-12. Read this first, then [SPEC.md](./SPEC.md) for product behavior.
+Last updated: 2026-12-12 (v2 day 1 done locally). Read this first, then [SPEC.md](./SPEC.md) and [SPEC_V2.md](./SPEC_V2.md).
 
 ## TL;DR
 - The app is the Thanksgiving MVP from SPEC.md, reskinned for Christmas. It is **live and working**:
@@ -16,12 +16,40 @@ Last updated: 2026-12-12. Read this first, then [SPEC.md](./SPEC.md) for product
 | Tailwind tokens | `pumpkin`, `bark` | renamed to `holly`, `pine` (`cream`, `cranberry`, `paper` kept) | all of `src/` |
 | Mission deck | 100 Thanksgiving missions | 100 Christmas missions, same ids and level split (Easy 1–34, Sneaky 35–82, Legendary 83–100) | `src/data/missions.ts` |
 | Room TTL | 72h | **30 days** (`ROOM_TTL`), "game ended more than 30 days ago" copy | `src/lib/room.ts`, `TableClient.tsx` |
-| Hardcoded holiday strings | scattered in pages | moved into `THEME` (`loading`, `revealHint`, `shortPitch`, `stepRevealTitle/Text`, `accentEmoji`, `revealEmoji`) | `src/config/theme.ts` |
+| UI copy | hardcoded in pages | all user-facing copy in the `en` dictionary (`src/i18n/en.ts`); `THEME` keeps only emoji + colors | `src/i18n/`, `src/config/theme.ts` |
 | Package name | `secret-missions-thanksgiving` | `secret-missions-christmas` | `package.json` |
 
 `RotatingCards` on the landing page shows mission ids 35, 58, 92: keep those ids crowd-pleasers if the deck is edited.
 
-**Reskin recipe** (e.g. New Year's): edit `src/config/theme.ts`, the color values in `src/app/globals.css`, and `src/data/missions.ts`. Nothing else holds holiday copy (`grep -ri "christmas\|🎄\|🎁" src` to double-check).
+**Reskin recipe** (e.g. New Year's): edit `src/config/theme.ts`, the color values in `src/app/globals.css`, the copy in `src/i18n/*.ts`, and the decks in `src/data/`.
+
+## v2 progress (see SPEC_V2.md §12)
+| Day | Status | Notes |
+|---|---|---|
+| 12/13 mission keys + i18n base | **Done locally, not deployed** | See below |
+| 12/14 create-flow mission sources | Not started | |
+| 12/15 Spanish + community pool | Not started | |
+| 12/16 analytics, QA, deploy | Not started | |
+
+**Day 1 details**
+- **Mission keys.** Players store `missionKey` (`d:{id}` default, `c:{id}` room-only) instead of numeric `missionId`; decks store keys. Logic lives in `src/lib/missions.ts`.
+  - v1 data (numeric `missionId`, numeric deck entries) is upgraded on read in `src/lib/room.ts` (`toPlayer`, `drawMission`); nothing is migrated in Redis.
+  - Rooms now store `lang` and `missionSource` (both default to `en` / `default` when absent, i.e. v1 rooms).
+  - `room:{code}:custom` is only read when `missionSource !== "default"`.
+- **Default decks.** `src/data/decks.ts` maps language → deck (`getDeck`). Only `en` exists; other languages fall back to it.
+- **API.** `GET /api/rooms/[code]` accepts `?lang=`; mission objects are now `{ key, text, level, custom }`. Server resolves default-deck text in the requested language.
+- **i18n.**
+  - `src/i18n/index.ts` (`Lang`, `getDict`, `isLang`) and `src/i18n/en.ts`, the shape every language must match (`Dict`).
+  - Client components read copy via `useLang()` from `src/i18n/LangProvider.tsx`, mounted in `layout.tsx` with a fixed `en` for now.
+  - Per-device switching plugs into the provider on day 3.
+- **Verified.**
+  - tsc, lint and build pass.
+  - Isolated checks of key parsing, v1 upgrade and custom/default resolution passed.
+  - `/`, `/create`, `/mission` text is identical to production.
+  - Not yet run against real Redis: do a v1-room check right after deploying (SPEC_V2 §13 first item).
+- **Known follow-ups for day 3.**
+  - Server error messages (`RoomError` in `src/lib/room.ts`, `src/lib/api.ts`) are still English-only.
+  - `JoinForm` detects "already revealed" by regex on the English message: switch to an error code before translating.
 
 ## Infrastructure
 | Piece | Setup |

@@ -1,17 +1,20 @@
 "use client";
 
-import { LEVEL_LABEL, type Mission } from "@/data/missions";
+import type { Level } from "@/data/missions";
+import { useLang } from "@/i18n/LangProvider";
+import { THEME } from "@/config/theme";
 
-const LEVEL_STYLE: Record<Mission["level"], string> = {
+const LEVEL_STYLE: Record<Level, string> = {
   1: "bg-green-100 text-green-800",
   2: "bg-amber-100 text-amber-800",
   3: "bg-rose-100 text-cranberry",
 };
 
-export function LevelBadge({ level }: { level: Mission["level"] }) {
+export function LevelBadge({ level }: { level: Level }) {
+  const { t } = useLang();
   return (
     <span className={`inline-block shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${LEVEL_STYLE[level]}`}>
-      {LEVEL_LABEL[level]}
+      {t.levels[level]}
     </span>
   );
 }
@@ -26,11 +29,12 @@ export function MissionCard({
   onToggle,
   tilt = -1.5,
 }: {
-  mission: Mission;
+  mission: { text: string; level: Level };
   hidden?: boolean;
   onToggle?: () => void;
   tilt?: number;
 }) {
+  const { t } = useLang();
   const sealed = hidden === true;
   return (
     <div className="paper relative rounded-3xl p-6 pt-8 text-left" style={{ transform: `rotate(${tilt}deg)` }}>
@@ -46,21 +50,21 @@ export function MissionCard({
           className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-pine/20"
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cranberry text-3xl text-white shadow-md">
-            🎁
+            {THEME.revealEmoji}
           </span>
-          <span className="font-display text-2xl font-semibold">Tap to reveal</span>
-          <span className="text-sm text-pine/60">Make sure nobody&apos;s peeking 👀</span>
+          <span className="font-display text-2xl font-semibold">{t.card.tapToReveal}</span>
+          <span className="text-sm text-pine/60">{t.card.noPeeking}</span>
         </button>
       ) : (
         <div className="fade-up flex min-h-[200px] flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-pine/50">Secret mission</span>
+            <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-pine/50">{t.card.label}</span>
             <LevelBadge level={mission.level} />
           </div>
           <p className="font-display text-[26px] font-semibold leading-snug text-pine">{mission.text}</p>
           {onToggle && hidden === false ? (
             <button type="button" onClick={onToggle} className="mt-auto self-start text-sm font-semibold text-pine/60 underline underline-offset-4">
-              Hide 🙈
+              {t.card.hide}
             </button>
           ) : null}
         </div>

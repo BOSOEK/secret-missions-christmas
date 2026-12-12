@@ -1,42 +1,37 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/Button";
 import { RotatingCards } from "@/components/RotatingCards";
-import { THEME } from "@/config/theme";
-
-const STEPS = [
-  { emoji: "🍽️", title: "Set the table", text: "Create a table and share the link or QR code. No apps, no sign-up." },
-  { emoji: "🤫", title: "Get a secret mission", text: "Everyone gets their own mission on their phone. Don't let anyone see it." },
-  { emoji: THEME.revealEmoji, title: THEME.stepRevealTitle, text: THEME.stepRevealText },
-];
+import { DEFAULT_LANG, getDict } from "@/i18n";
 
 export default function Home() {
+  const t = getDict(DEFAULT_LANG);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pb-10 pt-8">
       <section className="flex flex-col gap-5 text-center">
-        <p className="text-sm font-bold uppercase tracking-widest text-holly">{THEME.accentEmoji} {THEME.appName}</p>
-        <h1 className="font-display text-[36px] font-bold leading-[1.05]">{THEME.heroTitle}</h1>
-        <p className="text-lg text-pine/75">{THEME.heroSub}</p>
+        <p className="text-sm font-bold uppercase tracking-widest text-holly">{t.landing.eyebrow}</p>
+        <h1 className="font-display text-[36px] font-bold leading-[1.05]">{t.landing.heroTitle}</h1>
+        <p className="text-lg text-pine/75">{t.landing.heroSub}</p>
       </section>
 
       <section className="flex flex-col gap-3">
         <Link href="/create" className={buttonClass("primary")}>
-          Create a table {THEME.emoji}
+          {t.common.createTable}
         </Link>
         <Link href="/mission" className={buttonClass("secondary")}>
-          Just give me a mission
+          {t.landing.soloCta}
         </Link>
-        <p className="text-center text-sm text-pine/60">Works great with 3–30 people around one table.</p>
+        <p className="text-center text-sm text-pine/60">{t.landing.groupSize}</p>
       </section>
 
       <section>
-        <h2 className="font-display mb-4 text-center text-2xl font-bold">Missions look like this 👇</h2>
+        <h2 className="font-display mb-4 text-center text-2xl font-bold">{t.landing.examplesTitle}</h2>
         <RotatingCards />
       </section>
 
       <section>
-        <h2 className="font-display mb-4 text-center text-2xl font-bold">How it works</h2>
+        <h2 className="font-display mb-4 text-center text-2xl font-bold">{t.landing.howTitle}</h2>
         <ol className="flex flex-col gap-3">
-          {STEPS.map((s, i) => (
+          {t.landing.steps.map((s, i) => (
             <li key={s.title} className="flex gap-4 rounded-2xl bg-white/80 p-4 ring-1 ring-pine/10">
               <span className="text-3xl">{s.emoji}</span>
               <div>
@@ -50,7 +45,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <footer className="text-center text-sm text-pine/60">{THEME.footer}</footer>
+      <footer className="text-center text-sm text-pine/60">{t.landing.footer}</footer>
     </main>
   );
 }
