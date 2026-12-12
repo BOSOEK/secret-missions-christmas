@@ -12,3 +12,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 This is the **Christmas edition** of Secret Missions, live at https://secret-missions-christmas.vercel.app and auto-deployed from `main`.
 Read [PROGRESS.md](./PROGRESS.md) before doing anything: it covers what changed vs [SPEC.md](./SPEC.md), the deploy and Redis setup, and the constraints of the shared PC-bang Windows machine the owner works on (portable Node/Git, `npm.cmd`/`npx.cmd`, TLS quirks, no secrets left behind, owner pushes to GitHub).
+The next release is planned in [SPEC_V2.md](./SPEC_V2.md) (Secret Santa, Spanish, custom missions).

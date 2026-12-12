@@ -56,6 +56,11 @@ The owner works from a **shared PC-bang (internet cafe) Windows machine**:
 - Production: `/`, `/create`, `/mission` return 200; `/api/og` renders the Christmas card; unknown room returns the app's JSON 404; the owner created a room successfully.
 - Not yet verified: a full multi-phone game (join → done/caught → unwrap → share results).
 
+## Next: v2 (planned, not started)
+[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release (target 2026-12-18): Secret Santa draw inside the same room
+("one room, two secrets"), English + Spanish, and host-written missions with an opt-in shared pool per language
+(no moderation, by owner decision). Read it before starting feature work.
+
 ## Open items / ideas
 - [ ] Full multi-device playtest on production.
 - [ ] Tick Preview for the two Upstash env vars if preview deployments will be used.
