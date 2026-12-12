@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { THEME } from "@/config/theme";
 import { DEFAULT_LANG, getDict } from "@/i18n";
 import { LangProvider } from "@/i18n/LangProvider";
+import { HolidayBackdrop, LightString, SnowDrift } from "@/components/HolidayDecor";
 import "./globals.css";
 
 const t = getDict(DEFAULT_LANG);
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={DEFAULT_LANG} className={`${fredoka.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <HolidayBackdrop />
+        <LightString />
         <LangProvider>{children}</LangProvider>
+        <SnowDrift />
         <Analytics />
       </body>
     </html>

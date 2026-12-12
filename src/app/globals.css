@@ -32,6 +32,106 @@ body {
     0 2px 6px rgba(31, 58, 43, 0.12);
 }
 
+/* ---------- Holiday decor (src/components/HolidayDecor.tsx) ---------- */
+
+.holiday-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* warm candle-lit cream, a touch of winter blue toward the bottom */
+  background:
+    radial-gradient(120% 60% at 50% 0%, #fff1dc 0%, rgba(255, 241, 220, 0) 70%),
+    linear-gradient(180deg, #fff8ee 0%, #fffaf3 55%, #f4f7fa 100%);
+}
+
+/* soft out-of-focus fairy-light bokeh */
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  animation: glow-breathe 7s ease-in-out infinite alternate;
+}
+.glow-a { width: 280px; height: 280px; top: 6%;  left: -90px;  background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 68%); }
+.glow-b { width: 240px; height: 240px; top: 30%; right: -80px; background: radial-gradient(circle, rgba(239, 68, 68, 0.16), transparent 68%); animation-delay: -2s; }
+.glow-c { width: 300px; height: 300px; top: 62%; left: -110px; background: radial-gradient(circle, rgba(34, 197, 94, 0.13), transparent 68%); animation-delay: -4s; }
+.glow-d { width: 220px; height: 220px; top: 80%; right: -60px; background: radial-gradient(circle, rgba(251, 191, 36, 0.22), transparent 68%); animation-delay: -5.5s; }
+@keyframes glow-breathe {
+  from { opacity: 0.55; transform: scale(0.94); }
+  to   { opacity: 1;    transform: scale(1.06); }
+}
+
+/* falling snow: tiled flakes, each layer moves exactly one tile so the loop is seamless */
+.snow {
+  --tile: 240px;
+  --drift: 30px;
+  position: absolute;
+  left: calc(var(--drift) * -2);
+  right: calc(var(--drift) * -2);
+  top: calc(var(--tile) * -1);
+  bottom: 0;
+  background-size: var(--tile) var(--tile);
+  animation: snow-fall 20s linear infinite;
+  will-change: transform;
+}
+.snow-far {
+  --tile: 180px;
+  --drift: 18px;
+  opacity: 0.55;
+  animation-duration: 26s;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(196, 213, 232, 0.95) 0 1.2px, rgba(196, 213, 232, 0.5) 1.8px, transparent 2.4px),
+    radial-gradient(circle at 46% 62%, rgba(196, 213, 232, 0.95) 0 1.2px, rgba(196, 213, 232, 0.5) 1.8px, transparent 2.4px),
+    radial-gradient(circle at 78% 30%, rgba(196, 213, 232, 0.95) 0 1.2px, rgba(196, 213, 232, 0.5) 1.8px, transparent 2.4px),
+    radial-gradient(circle at 88% 86%, rgba(196, 213, 232, 0.95) 0 1.2px, rgba(196, 213, 232, 0.5) 1.8px, transparent 2.4px),
+    radial-gradient(circle at 30% 92%, rgba(196, 213, 232, 0.95) 0 1.2px, rgba(196, 213, 232, 0.5) 1.8px, transparent 2.4px);
+}
+.snow-mid {
+  --tile: 260px;
+  --drift: 34px;
+  opacity: 0.7;
+  animation-duration: 19s;
+  background-image:
+    radial-gradient(circle at 22% 40%, rgba(196, 213, 232, 0.95) 0 1.8px, rgba(196, 213, 232, 0.5) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 64% 12%, rgba(196, 213, 232, 0.95) 0 1.8px, rgba(196, 213, 232, 0.5) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 84% 58%, rgba(196, 213, 232, 0.95) 0 1.8px, rgba(196, 213, 232, 0.5) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 40% 84%, rgba(196, 213, 232, 0.95) 0 1.8px, rgba(196, 213, 232, 0.5) 2.6px, transparent 3.4px);
+}
+.snow-near {
+  --tile: 360px;
+  --drift: 50px;
+  opacity: 0.8;
+  animation-duration: 14s;
+  background-image:
+    radial-gradient(circle at 30% 22%, rgba(196, 213, 232, 0.95) 0 2.6px, rgba(196, 213, 232, 0.5) 3.6px, transparent 4.6px),
+    radial-gradient(circle at 76% 70%, rgba(196, 213, 232, 0.95) 0 2.6px, rgba(196, 213, 232, 0.5) 3.6px, transparent 4.6px),
+    radial-gradient(circle at 8% 76%, rgba(196, 213, 232, 0.95) 0 2.2px, rgba(196, 213, 232, 0.5) 3.2px, transparent 4.2px);
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(var(--drift), var(--tile), 0); }
+}
+
+/* light string twinkle */
+.bulb-glow {
+  opacity: 0.25;
+  filter: blur(4px);
+  animation: bulb-glow 3s ease-in-out infinite alternate;
+}
+.bulb { animation: bulb-twinkle 3s ease-in-out infinite alternate; }
+@keyframes bulb-glow    { from { opacity: 0.08; } to { opacity: 0.55; } }
+@keyframes bulb-twinkle { from { opacity: 0.6; }  to { opacity: 1; } }
+
+.tree-light { animation: bulb-twinkle 2.4s ease-in-out infinite alternate; }
+.tree-light-2 { animation-delay: -0.8s; }
+.tree-light-3 { animation-delay: -1.6s; }
+.star { filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.8)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .glow, .snow, .bulb, .bulb-glow, .tree-light { animation: none; }
+  .bulb-glow { opacity: 0.35; }
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
