@@ -1,6 +1,6 @@
 # Progress & Handoff — Christmas Edition
 
-Last updated: 2026-12-12 (v2 day 1 done locally). Read this first, then [SPEC.md](./SPEC.md) and [SPEC_V2.md](./SPEC_V2.md).
+Last updated: 2026-12-12. Read this first, then [SPEC.md](./SPEC.md) and [SPEC_V2.md](./SPEC_V2.md).
 
 ## TL;DR
 - The app is the Thanksgiving MVP from SPEC.md, reskinned for Christmas. It is **live and working**:
@@ -24,15 +24,10 @@ Last updated: 2026-12-12 (v2 day 1 done locally). Read this first, then [SPEC.md
 
 **Reskin recipe** (e.g. New Year's): edit `src/config/theme.ts`, the color values in `src/app/globals.css`, the copy in `src/i18n/*.ts`, and the decks in `src/data/`.
 
-## v2 progress (see SPEC_V2.md §12)
-| Day | Status | Notes |
-|---|---|---|
-| 12/13 mission keys + i18n base | **Done locally, not deployed** | See below |
-| 12/14 create-flow mission sources | Not started | |
-| 12/15 Spanish + community pool | Not started | |
-| 12/16 analytics, QA, deploy | Not started | |
+## v2 progress
+The to-do checklist in **SPEC_V2.md §11** is the source of truth for what is done and what is left. Tick items there as they land.
 
-**Day 1 details**
+**Foundation work (done, deployed)**
 - **Mission keys.** Players store `missionKey` (`d:{id}` default, `c:{id}` room-only) instead of numeric `missionId`; decks store keys. Logic lives in `src/lib/missions.ts`.
   - v1 data (numeric `missionId`, numeric deck entries) is upgraded on read in `src/lib/room.ts` (`toPlayer`, `drawMission`); nothing is migrated in Redis.
   - Rooms now store `lang` and `missionSource` (both default to `en` / `default` when absent, i.e. v1 rooms).
@@ -42,15 +37,14 @@ Last updated: 2026-12-12 (v2 day 1 done locally). Read this first, then [SPEC.md
 - **i18n.**
   - `src/i18n/index.ts` (`Lang`, `getDict`, `isLang`) and `src/i18n/en.ts`, the shape every language must match (`Dict`).
   - Client components read copy via `useLang()` from `src/i18n/LangProvider.tsx`, mounted in `layout.tsx` with a fixed `en` for now.
-  - Per-device switching plugs into the provider on day 3.
+  - Per-device switching plugs into the provider (SPEC_V2 §11, Spanish section).
 - **Verified.**
   - tsc, lint and build pass.
   - Isolated checks of key parsing, v1 upgrade and custom/default resolution passed.
   - `/`, `/create`, `/mission` text is identical to production.
-  - Not yet run against real Redis: do a v1-room check right after deploying (SPEC_V2 §13 first item).
-- **Known follow-ups for day 3.**
-  - Server error messages (`RoomError` in `src/lib/room.ts`, `src/lib/api.ts`) are still English-only.
-  - `JoinForm` detects "already revealed" by regex on the English message: switch to an error code before translating.
+  - Production API check after deploy: create → view → reroll works (mission key changed, `rerolled: true`).
+  - Still to check in production: a room created before the v2 deploy (SPEC_V2 §12 first item).
+- **Known follow-ups** (listed in SPEC_V2 §11): server error messages are English-only; `JoinForm` detects "already revealed" by regex on the English message.
 
 ## Infrastructure
 | Piece | Setup |
@@ -86,9 +80,9 @@ The owner works from a **shared PC-bang (internet cafe) Windows machine**:
 - Not yet verified: a full multi-phone game (join → done/caught → unwrap → share results).
 
 ## Next: v2 (planned, not started)
-[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release (target 2026-12-16): English + Spanish, and host-written
+[SPEC_V2.md](./SPEC_V2.md) is the agreed plan for the next release: English + Spanish, and host-written
 missions with an opt-in shared pool per language (no moderation, by owner decision). Secret Santa was considered and
-deliberately deferred to next season (reasons in SPEC_V2 §16). Read it before starting feature work.
+deliberately deferred to next season (reasons in SPEC_V2 §15). Read it before starting feature work.
 
 ## Open items / ideas
 - [ ] Full multi-device playtest on production.
