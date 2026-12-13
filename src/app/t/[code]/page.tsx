@@ -2,19 +2,22 @@ import type { Metadata } from "next";
 import { normalizeCode } from "@/lib/code";
 import { getRoomView } from "@/lib/room";
 import { summarize } from "@/lib/results";
-import { getDict } from "@/i18n";
+import { getDict, type Lang } from "@/i18n";
+import { pageMetadata } from "@/lib/seo";
 import TableClient from "./TableClient";
 
 export async function generateMetadata({ params }: PageProps<"/t/[code]">): Promise<Metadata> {
-  const code = normalizeCode((await params).code);
-  const og = `/api/og${code ? `?code=${code}` : ""}`;
-  let t = getDict("en");
-  let title = t.meta.title;
-  let description = t.meta.description;
+  const raw = (await params).code;
+  const code = normalizeCode(raw);
+  let lang: Lang = "en";
+  let t = getDict(lang);
+  let title = t.meta.shareTitle;
+  let description = t.meta.shareDescription;
   if (code) {
     try {
       const room = await getRoomView(code);
-      t = getDict(room.lang);
+      lang = room.lang;
+      t = getDict(lang);
       if (room.status === "revealed") {
         const { done, total } = summarize(room.players);
         title = t.common.resultsHeadline(room.tableName, done, total);
@@ -27,12 +30,15 @@ export async function generateMetadata({ params }: PageProps<"/t/[code]">): Prom
       // Unknown / expired table: keep defaults.
     }
   }
-  return {
+  // Rooms are private: rich link previews, but kept out of search results.
+  return pageMetadata({
+    lang,
     title,
     description,
-    openGraph: { title, description, images: [{ url: og, width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", title, description, images: [og] },
-  };
+    path: `/t/${code ?? raw}`,
+    image: `/api/og${code ? `?code=${code}` : ""}`,
+    noindex: true,
+  });
 }
 
 export default async function TablePage({ params }: PageProps<"/t/[code]">) {

@@ -6,9 +6,28 @@ const { emoji, accentEmoji, revealEmoji } = THEME;
 /** Spanish UI copy (neutral Latin American, informal "tú"). Must match the shape of en.ts. */
 export const es: Dict = {
   meta: {
-    title: `Misiones Secretas — Edición Navidad ${emoji}`,
+    title: `Misiones Secretas — Juego gratis para tu cena de Navidad ${emoji}`,
     description:
-      "Cada quien recibe una misión secreta en su celular. Cúmplela sin que te descubran. Ábranlas todas a la hora del postre.",
+      "Juego de fiesta navideño y gratis para la cena familiar. Cada quien recibe una misión secreta en su celular: cúmplela sin que te descubran. Sin app ni registro.",
+    shareTitle: `Misiones secretas para tu mesa de Navidad ${emoji}`,
+    shareDescription:
+      "Cada quien recibe una misión secreta en su celular. Cúmplela sin que te descubran y ábranlas todas a la hora del postre. Gratis y sin registro.",
+    siteName: "Misiones Secretas — Edición Navidad",
+    keywords: [
+      "juego de Navidad",
+      "juego para cena de Navidad",
+      "juego navideño familiar",
+      "juego para fiestas",
+      "misiones secretas",
+      "juego con el celular",
+      "juego gratis sin app",
+    ],
+    imageAlt: "Misiones Secretas — un juego de Navidad gratis para tu mesa",
+    createTitle: `Crea una mesa — Misiones Secretas ${emoji}`,
+    createDescription:
+      "Ponle nombre a tu mesa y comparte un enlace o código QR. Todos en tu cena de Navidad reciben una misión secreta en su celular.",
+    soloTitle: `Recibe una misión secreta de Navidad — Misiones Secretas ${emoji}`,
+    soloDescription: "Una misión secreta al azar para la cena de Navidad, ahora mismo. Cúmplela sin que nadie lo note.",
     joinTitle: (table: string) => `Únete a ${table} — Misiones Secretas ${emoji}`,
     joinDescription: "Te invitaron a una misión secreta en la mesa. Toca para recibir la tuya.",
     resultsDescription: "Mira quién cumplió su misión secreta y a quién descubrieron. Juega gratis en tu mesa.",
@@ -151,9 +170,14 @@ export const es: Dict = {
     playAgain: "Jueguen otra vez en Año Nuevo 🎆",
   },
   og: {
-    edition: `${accentEmoji} Misiones Secretas · Edición Navidad`,
+    edition: "Edición Navidad",
     resultsSub: "Consigue misiones secretas para tu mesa: gratis y sin registro.",
     mvp: (name: string) => `🏆 MVP: ${name}`,
+    cardLabel: "🤫 Misión secreta",
+    joinCard: "Tu misión secreta está envuelta y esperándote.",
+    joinCta: "Toca para abrirla 🎁",
+    resultsCard: "misiones cumplidas",
+    badge: "Gratis · Sin app · Sin registro",
   },
   errors: {
     name_required: "Escribe un nombre.",

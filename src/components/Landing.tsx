@@ -3,12 +3,18 @@ import { buttonClass } from "@/components/Button";
 import { RotatingCards } from "@/components/RotatingCards";
 import { LangLink, LangToggle } from "@/components/LangToggle";
 import { getDict, type Lang } from "@/i18n";
+import { landingJsonLd, pageMetadata } from "@/lib/seo";
 
 /** Landing page, server-rendered in the language of its route (`/` = en, `/es` = es). */
 export function Landing({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pb-10 pt-5">
+      <script
+        type="application/ld+json"
+        // Static, server-built JSON; escape "<" so it can never close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd(lang)).replace(/</g, "\\u003c") }}
+      />
       <div className="flex justify-end">
         <LangToggle asLinks />
       </div>
@@ -60,18 +66,13 @@ export function Landing({ lang }: { lang: Lang }) {
 /** Per-language metadata for the landing routes, with hreflang alternates. */
 export function landingMetadata(lang: Lang): Metadata {
   const t = getDict(lang);
-  const og = `/api/og?lang=${lang}`;
-  return {
+  return pageMetadata({
+    lang,
     title: t.meta.title,
     description: t.meta.description,
-    alternates: { canonical: lang === "en" ? "/" : `/${lang}`, languages: { en: "/", es: "/es" } },
-    openGraph: {
-      title: t.landing.heroTitle,
-      description: t.meta.description,
-      locale: t.meta.ogLocale,
-      images: [{ url: og, width: 1200, height: 630 }],
-      type: "website",
-    },
-    twitter: { card: "summary_large_image", title: t.landing.heroTitle, description: t.meta.description, images: [og] },
-  };
+    shareTitle: t.meta.shareTitle,
+    shareDescription: t.meta.shareDescription,
+    path: lang === "en" ? "/" : `/${lang}`,
+    languages: { en: "/", es: "/es" },
+  });
 }

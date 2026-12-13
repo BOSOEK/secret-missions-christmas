@@ -9,9 +9,31 @@ const { emoji, accentEmoji, revealEmoji } = THEME;
  */
 export const en = {
   meta: {
-    title: `Secret Missions — Christmas Edition ${emoji}`,
+    // Search result title (~60 chars) and snippet (~155 chars).
+    title: `Secret Missions — Free Christmas Party Game for Your Table ${emoji}`,
     description:
-      "Everyone gets a secret mission on their phone. Pull it off without getting caught. Unwrap them all at dessert.",
+      "Free Christmas party game for family dinners and holiday parties. Everyone gets a secret mission on their phone — pull it off without getting caught. No app, no sign-up.",
+    // Link previews (iMessage, WhatsApp, Slack, X...).
+    shareTitle: `Secret missions for your Christmas table ${emoji}`,
+    shareDescription:
+      "Everyone gets a secret mission on their phone. Pull it off without getting caught, then unwrap them all at dessert. Free, no sign-up.",
+    siteName: "Secret Missions — Christmas Edition",
+    keywords: [
+      "Christmas party game",
+      "Christmas dinner game",
+      "family Christmas game",
+      "holiday party game",
+      "secret mission game",
+      "phone party game",
+      "free party game no app",
+    ],
+    imageAlt: "Secret Missions — a free Christmas party game for your table",
+    createTitle: `Create a table — Secret Missions ${emoji}`,
+    createDescription:
+      "Name your table and share one link or QR code. Everyone at your Christmas dinner gets a secret mission on their phone.",
+    soloTitle: `Get a secret Christmas mission — Secret Missions ${emoji}`,
+    soloDescription:
+      "One random secret mission for Christmas dinner, right now. Pull it off without anyone noticing.",
     joinTitle: (table: string) => `Join ${table} — Secret Missions ${emoji}`,
     joinDescription: "You've been invited to a secret mission at the table. Tap to get yours.",
     resultsDescription: "See who pulled off their secret mission — and who got caught. Play free at your table.",
@@ -154,9 +176,14 @@ export const en = {
     playAgain: "Play again on New Year's Eve 🎆",
   },
   og: {
-    edition: `${accentEmoji} Secret Missions · Christmas Edition`,
+    edition: "Christmas Edition",
     resultsSub: "Get your own table's secret missions — free, no sign-up.",
     mvp: (name: string) => `🏆 MVP: ${name}`,
+    cardLabel: "🤫 Secret mission",
+    joinCard: "Your secret mission is wrapped and waiting.",
+    joinCta: "Tap to unwrap 🎁",
+    resultsCard: "missions pulled off",
+    badge: "Free · No app · No sign-up",
   },
   errors: {
     name_required: "Please enter a name.",

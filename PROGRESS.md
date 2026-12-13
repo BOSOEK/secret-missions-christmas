@@ -63,6 +63,14 @@ The to-do checklist in **SPEC_V2.md §11** is the source of truth for what is do
 - **Analytics** (`@vercel/analytics` `track`): `room_created` {source, lang, customCount, pickedCount, share}, `customize_opened`, `community_mission_picked`, `lang_switched` {to}.
 - **Verified so far**: tsc, lint, build. Server logic run against an in-memory fake Redis: default/custom/mixed creation, `not_enough_missions` / `mission_length` errors, joining and reroll in a custom room, dedupe + pick counts in the pool, pool isolated per language, `mixed` with nothing → `default`, and a hand-made v1 room (numeric `missionId`/deck) viewing and rerolling.
 
+## Search & link previews (2026-12-13)
+- **Logo**: `src/app/icon.svg` (tree on holly green) is the tab/search favicon. `src/app/apple-icon.tsx` renders it as a 180px PNG; `/favicon.ico` is rewritten to that PNG in `next.config.ts`. The old `favicon.ico` was removed.
+- **Metadata**: one helper, `pageMetadata()` in `src/lib/seo.ts`, used by `/`, `/es`, `/create`, `/mission` (via their `layout.tsx`) and `/t/[code]`. Search copy is `meta.title` / `meta.description`; preview copy is `meta.shareTitle` / `meta.shareDescription` (both in `src/i18n/*.ts`).
+- Room pages are `noindex` but stay crawlable so previews work. `robots.ts` blocks `/api/` except `/api/og` (X fetches card images only if robots.txt allows them).
+- `sitemap.ts` (with en/es hreflang), `manifest.ts`, and WebApplication JSON-LD on the landing pages.
+- **OG image** (`/api/og`): logo + headline on the left, a card on the right: a sample mission (id 35) for the generic card, a wrapped gift for invites, the score for results. It reads `src/app/icon.svg` at runtime, which is why it is in `outputFileTracingIncludes`.
+- After deploy: check with Google Search Console (submit `/sitemap.xml`) and a preview debugger (opengraph.xyz, Facebook Sharing Debugger). Apps cache previews, so an old card can show for a while.
+
 ## Infrastructure
 | Piece | Setup |
 |---|---|
